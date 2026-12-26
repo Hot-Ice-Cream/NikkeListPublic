@@ -1042,7 +1042,7 @@ body.no-data .controls,body.no-data .listbar,body.no-data #grid{display:none}
   </footer>
 </div>
 
-<div class="version-badge" aria-label="網站版本">v2026.12.26-4</div>
+<div class="version-badge" aria-label="網站版本">v2026.12.27-1</div>
 
 <div class="info-modal" id="infoModal" hidden role="dialog" aria-modal="true" aria-labelledby="infoTitle">
   <div class="info-card">
@@ -2640,27 +2640,20 @@ CODE_CYCLE.forEach(function(c,i){
   CODE_BEATS[c] = CODE_CYCLE[(i+1)%CODE_CYCLE.length];
   CODE_WEAK[c] = CODE_CYCLE[(i+CODE_CYCLE.length-1)%CODE_CYCLE.length];
 });
-/* 武器說明照官方 WEAPON INFO：desc 為官方一句話說明，
-   perf 為槍械性能五項 [最大裝彈數, 換彈時間, 發射速度, 射程加成, 操作類型] */
+/* 武器說明照官方 WEAPON INFO：desc 為官方一句話說明 */
 var WEAPON_INFO = {
   "步槍":{code:"AR",en:"Assault Rifle",range:"中距離",rate:"較快",mag:"中",
-    desc:"平衡性極佳，足可應對各種狀況。",
-    perf:["中","快","較快","中距離","普通型"]},
+    desc:"平衡性極佳，足可應對各種狀況。"},
   "衝鋒槍":{code:"SMG",en:"Submachine Gun",range:"近距離",rate:"快",mag:"多",
-    desc:"射程相對較短，但連射能力出色。",
-    perf:["多","較快","快","近距離","普通型"]},
+    desc:"射程相對較短，但連射能力出色。"},
   "發射器":{code:"RL",en:"Rocket Launcher",range:"無",rate:"慢",mag:"少",
-    desc:"攻擊範圍大，適合對付密集的敵人。",
-    perf:["少","較慢","慢","無","蓄力型"]},
+    desc:"攻擊範圍大，適合對付密集的敵人。"},
   "狙擊步槍":{code:"SR",en:"Sniper Rifle",range:"遠距離",rate:"慢",mag:"少",
-    desc:"射程遠，可進行精確射擊，繼而可以打擊敵人的特定部位。",
-    perf:["少","較慢","慢","遠距離","蓄力型"]},
+    desc:"射程遠，可進行精確射擊，繼而可以打擊敵人的特定部位。"},
   "機槍":{code:"MG",en:"Machine Gun",range:"中距離",rate:"漸漸加快",mag:"非常多",
-    desc:"裝彈數與連射力俱佳，適合對付不斷湧上來的敵人。",
-    perf:["非常多","慢","漸漸加快","中距離","普通型"]},
+    desc:"裝彈數與連射力俱佳，適合對付不斷湧上來的敵人。"},
   "霰彈槍":{code:"SG",en:"Shotgun",range:"近距離",rate:"較慢",mag:"少",
-    desc:"可發射霰彈，對近處的敵人有著極強的殺傷力。",
-    perf:["少","較快","較慢","近距離","普通型"]}
+    desc:"可發射霰彈，對近處的敵人有著極強的殺傷力。"}
 };
 var TYPE_INFO = {
   "火力型":{en:"Attacker",desc:"隊伍的輸出核心。攻擊力最高、體力與防禦最低，技能多半圍繞增傷與爆發，裝備詞條也以攻擊、爆擊、優越代碼等輸出詞條為主。",
@@ -2721,23 +2714,17 @@ var TIER_INFO = {
 /* 說明彈窗英文版（武器／類型／企業／爆裂／評價／部隊介紹），中文原文在上方各 INFO 與 SQUAD_DESC */
 var WEAPON_INFO_EN = {
   "步槍":{range:"Mid range",rate:"Fairly fast",mag:"Medium",
-    desc:"Excellent balance, able to handle all kinds of situations.",
-    perf:["Medium","Fast","Fairly fast","Mid range","Normal"]},
+    desc:"Excellent balance, able to handle all kinds of situations."},
   "衝鋒槍":{range:"Close range",rate:"Fast",mag:"Many",
-    desc:"Relatively short range, but excellent rapid-fire capability.",
-    perf:["Many","Fairly fast","Fast","Close range","Normal"]},
+    desc:"Relatively short range, but excellent rapid-fire capability."},
   "發射器":{range:"None",rate:"Slow",mag:"Few",
-    desc:"Large attack area, suited to dealing with dense groups of enemies.",
-    perf:["Few","Fairly slow","Slow","None","Charge"]},
+    desc:"Large attack area, suited to dealing with dense groups of enemies."},
   "狙擊步槍":{range:"Long range",rate:"Slow",mag:"Few",
-    desc:"Long range, enabling precise shots to strike specific parts of enemies.",
-    perf:["Few","Fairly slow","Slow","Long range","Charge"]},
+    desc:"Long range, enabling precise shots to strike specific parts of enemies."},
   "機槍":{range:"Mid range",rate:"Gradually speeds up",mag:"Very many",
-    desc:"Both magazine size and rapid-fire capability are excellent, suited to dealing with enemies that keep swarming in.",
-    perf:["Very many","Slow","Gradually speeds up","Mid range","Normal"]},
+    desc:"Both magazine size and rapid-fire capability are excellent, suited to dealing with enemies that keep swarming in."},
   "霰彈槍":{range:"Close range",rate:"Fairly slow",mag:"Few",
-    desc:"Fires shotgun shells, with extremely strong lethality against nearby enemies.",
-    perf:["Few","Fairly fast","Fairly slow","Close range","Normal"]}
+    desc:"Fires shotgun shells, with extremely strong lethality against nearby enemies."}
 };
 var TYPE_INFO_EN = {
   "火力型":{desc:"The team's damage core. Highest ATK, lowest HP and DEF; skills revolve around damage boosts and burst, and gear lines favor offensive stats like ATK, crit, and elemental advantage.",
@@ -2953,17 +2940,11 @@ function openInfo(kind, keep){
         [L("最佳射程","Optimal Range"), esc(L(w.range,we.range)||"—")],
         [L("射擊方式","Fire Mode"), esc(L(w.rate,we.rate)||"—")],
         [L("彈匣","Magazine"), esc(L(w.mag,we.mag)||"—")]];
-    var perfLabels=[L("最大裝彈數","Max Ammo"),L("換彈時間","Reload Time"),
-      L("發射速度","Fire Rate"),L("射程加成","Range Bonus"),L("操作類型","Control Type")];
-    var wperf=(w.perf||[]).map(function(v,i){
-      return [perfLabels[i], esc(L(v,(we.perf||[])[i]||v))];
-    });
     body=infoHero(iconImg(WEAPON_ICONS[ch.weapon],"big-icon weapon-big"),
       (w.code ? w.code+" " : "")+tr(ch.weapon),
       L(w.desc||"", we.desc||""), weaponTag(ch.weapon)) +
       infoSec(ws ? L(ch.name+" 的武器數值", dispName(ch)+"'s Weapon Stats")
-                 : L("武器特性","Weapon Traits"), infoKv(wcells)) +
-      (wperf.length ? infoSec(L("槍械性能","Weapon Performance"), infoKv(wperf)) : "");
+                 : L("武器特性","Weapon Traits"), infoKv(wcells));
   }
   else if(kind==="type" && ch.type){
     var t=TYPE_INFO[ch.type]||{}, te=TYPE_INFO_EN[ch.type]||{};
