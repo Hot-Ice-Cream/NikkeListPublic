@@ -673,6 +673,21 @@ table.cmp .skillbar-wrap{padding-top:8px}
 .verdict .v-lines .sub-line{color:var(--muted);font-size:14.5px}
 .line-verdicts{display:flex;gap:7px;flex-wrap:wrap;margin:2px 0 4px}
 
+/* 詞條總和：四件裝備依種類加總，九種全列（無此詞條顯示 0、淡化） */
+.panel h2 .lt-sub{font-size:13px;color:var(--muted);font-weight:700;margin-left:8px}
+.line-totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.line-total{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.line-total.rec-main{border-color:var(--accent);background:var(--warn-bg)}
+.line-total.rec-sub{border-color:var(--info);background:var(--info-bg)}
+.line-total.zero{opacity:.55}
+.line-total .lt-name{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:900;color:var(--muted)}
+.line-total .line-badge{font-size:11px;font-weight:900;padding:1px 6px;border-radius:4px}
+.line-total.rec-main .line-badge{background:var(--accent);color:var(--accent-ink)}
+.line-total.rec-sub .line-badge{background:#0a53a8;color:#ffffff}
+.line-total .lt-val{font-family:"Barlow Condensed","Noto Sans TC",sans-serif;
+  font-size:27px;font-weight:700;line-height:1.2}
+.line-total .lt-count{font-size:13px;color:var(--muted);font-weight:700}
+
 /* 窄版面放開固定欄寬回到自動分配，字級逐級收小，手機不溢出 */
 @media (max-width:760px){
   .cmp-panel{padding:16px}
@@ -1029,7 +1044,7 @@ body.no-data .controls,body.no-data .listbar,body.no-data #grid{display:none}
   </footer>
 </div>
 
-<div class="version-badge" aria-label="網站版本">v2026.12.21-1</div>
+<div class="version-badge" aria-label="網站版本">v2026.12.26-1</div>
 
 <div class="info-modal" id="infoModal" hidden role="dialog" aria-modal="true" aria-labelledby="infoTitle">
   <div class="info-card">
@@ -2447,6 +2462,26 @@ function equipHtml(ch){
     }
     if(!recTypes[i.type] || !i.sub) recTypes[i.type] = i.sub ? "sub" : "main";
   });
+  /* 詞條總和：四件裝備所有詞條依種類分別加總（總數值＋條數），九種全列 */
+  var totals = {}, totalCount = 0;
+  LINE_TYPES.forEach(function(t){ totals[t] = {sum:0, count:0}; });
+  ch.lines.forEach(function(part){ part.forEach(function(l){
+    if(!totals[l.type]) totals[l.type] = {sum:0, count:0};
+    var v = parseFloat(String(l.value==null?"":l.value).replace(/[%％,\s]/g,""));
+    totals[l.type].count++; totalCount++;
+    if(!isNaN(v)) totals[l.type].sum += v;
+  }); });
+  var totalsHtml = '<div class="panel"><h2>'+L("詞條總和","Line Totals")+
+    '<span class="lt-sub">'+L("四件裝備共 "+totalCount+" 條",
+      totalCount+(totalCount===1?" line":" lines")+" across 4 gear pieces")+'</span></h2>' +
+    '<div class="line-totals">' + LINE_TYPES.map(function(t){
+      var d = totals[t], kind = recTypes[t];
+      var badge = kind ? '<span class="line-badge">'+(kind==="main"?L("主","Main"):L("副","Sub"))+'</span>' : "";
+      return '<div class="line-total'+(kind?" rec-"+kind:"")+(d.count?"":" zero")+'">' +
+        '<div class="lt-name">'+esc(tr(t))+badge+'</div>' +
+        '<div class="lt-val">'+d.sum.toFixed(2)+'%</div>' +
+        '<div class="lt-count">'+L(d.count+" 條", d.count+(d.count===1?" line":" lines"))+'</div></div>';
+    }).join("") + '</div></div>';
   function groupHtml(group, isSub){
     if(group.hide) return "";
     var cls = isSub ? "sub-group" : "main-group";
@@ -2491,7 +2526,7 @@ function equipHtml(ch){
       '<div class="eq">'+L("我的裝備 ","My gear ")+sheetChip(ch.mine.equip[p.key]||"無")+L(" · 推薦 "," · Rec. ")+sheetChip(recEquipText(ch.recEquip[p.key]))+'</div>' +
       '<ul class="lines">'+lis+'</ul></section>';
   }).join("");
-  return head + '<div class="parts">'+parts+'</div>';
+  return totalsHtml + head + '<div class="parts">'+parts+'</div>';
 }
 function skillsHtml(ch){
   var data = SKILLS[ch.name];
