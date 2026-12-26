@@ -71,6 +71,13 @@ a{color:var(--info)}
    原本「全部」沒底色會被瀏覽器填淺藍，跟極樂淨土／水冷／步槍／防禦型的淺藍太像 */
 .selects select option:checked,.sort-field select option:checked{font-weight:700;
   box-shadow:inset 0 0 0 2px var(--accent),inset 0 0 0 4px #17191c}
+/* 「全部」固定中性灰：收起的下拉框會染上選中選項的色票色，瀏覽器又會把這個
+   底色同步到展開清單裡沒有效底色的列，「全部」就跟著變成米西利斯橘之類的顏色。
+   用 !important＋同色漸層把灰底釘死（漸層同時擋掉瀏覽器對選中列的淺藍高亮填色），
+   不管選中哪個有色選項、也不管「全部」自己是不是選中列，都維持中性灰 */
+.selects select option[value="全部"],.sort-field select option[value="全部"]{
+  background:#e6e6e6 linear-gradient(0deg,#e6e6e6,#e6e6e6) !important;
+  color:#3d3d3d !important}
 .sort-field{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);font-weight:700}
 .sort-wrap{display:flex;align-items:stretch;gap:6px}
 .sort-dir{flex:none;width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;
@@ -1048,7 +1055,7 @@ body.no-data .controls,body.no-data .listbar,body.no-data #grid{display:none}
   </footer>
 </div>
 
-<div class="version-badge" aria-label="網站版本">v2026.12.27-6</div>
+<div class="version-badge" aria-label="網站版本">v2026.12.27-7</div>
 
 <div class="info-modal" id="infoModal" hidden role="dialog" aria-modal="true" aria-labelledby="infoTitle">
   <div class="info-card">
@@ -1364,6 +1371,17 @@ var OWNED_COLORS = {
 function ownedStyle(v){
   var c = OWNED_COLORS[v];
   return c ? ' style="background:'+c[0]+';color:'+c[1]+'"' : "";
+}
+/* 下拉選項專用底色（只套 <option>，不影響標籤／膠囊）：
+   「全部」一律中性灰＋!important 釘死，不被收起下拉框的選中色同步染色
+   （CSS 那條 option[value="全部"] 是同一層保險）；有色選項底色加同色漸層，
+   擋掉瀏覽器對選中列的淺藍高亮填色，選中只靠外框＋粗體標示、保留自己的色票色。
+   無色選項（部隊名等）不給底色：它們的下拉框本身不上色，不會被同步 */
+function optionStyle(v, colors){
+  if(v==="全部")
+    return ' style="background:#e6e6e6 linear-gradient(0deg,#e6e6e6,#e6e6e6) !important;color:#3d3d3d !important"';
+  var c = colors[v];
+  return c ? ' style="background:'+c[0]+' linear-gradient(0deg,'+c[0]+','+c[0]+');color:'+c[1]+'"' : "";
 }
 /* 有色票的值顯示成色票標籤；沒有的（部隊等）維持一般文字 */
 function sheetChip(v, label){
@@ -2118,9 +2136,9 @@ function renderSelects(){
   var html = defs.map(function(d){
     var styleOf = d[0]==="owned" ? ownedStyle : sheetStyle;
     var opts = ["全部"].concat(d[2]).map(function(v){
-      /* 「全部」選項一律中性灰（同退役／未取得的灰），不讓瀏覽器選中填色淺藍
-         跟極樂淨土等淺藍選項撞色；收起的下拉框選「全部」仍維持面板底色（下方 styleOf 不含灰） */
-      var optStyle = v==="全部" ? ' style="background:#e6e6e6;color:#3d3d3d"' : styleOf(v);
+      /* 選項底色走 optionStyle：「全部」固定中性灰、不隨選中有色選項變色；
+         收起的下拉框選「全部」仍維持面板底色（下方 styleOf 不含灰） */
+      var optStyle = optionStyle(v, d[0]==="owned" ? OWNED_COLORS : SHEET_COLORS);
       return '<option value="'+esc(v)+'"'+optStyle+(state.filters[d[0]]===v?" selected":"")+'>'+esc(tr(v))+'</option>';
     }).join("");
     var preview = "";
@@ -4572,8 +4590,7 @@ document.getElementById("selects").addEventListener("change", function(e){
       var squadSel = document.querySelector('select[data-filter="squad"]');
       if(squadSel){
         squadSel.innerHTML = ["全部"].concat(squads).map(function(v){
-          var optStyle = v==="全部" ? ' style="background:#e6e6e6;color:#3d3d3d"' : sheetStyle(v);
-          return '<option value="'+esc(v)+'"'+optStyle+'>'+esc(tr(v))+'</option>';
+          return '<option value="'+esc(v)+'"'+optionStyle(v, SHEET_COLORS)+'>'+esc(tr(v))+'</option>';
         }).join("");
         squadSel.value = state.filters.squad;
       }
