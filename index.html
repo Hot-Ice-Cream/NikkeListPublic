@@ -907,6 +907,7 @@ table.cmp .skillbar-wrap{padding-top:8px}
 .info-kv .cell{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
 .info-kv .k{font-size:12px;color:var(--muted);font-weight:700}
 .info-kv .v{font-size:15.5px;font-weight:900;margin-top:2px;line-height:1.45}
+.weapon-name-en{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-top:1px;line-height:1.35}
 .member-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:9px}
 .member-card{position:relative;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;
   background:var(--panel2);padding:0;text-align:left;display:flex;flex-direction:column}
@@ -1040,11 +1041,11 @@ body.no-data .controls,body.no-data .listbar,body.no-data #grid{display:none}
   <main class="grid" id="grid" aria-live="polite"></main>
   <footer id="footerText">
     圖鑑推薦、練度與戰力來自你連結的試算表（角色清單／已取得／未取得／詞條分頁）；開啟頁面時會抓該表的最新資料。
-    技能說明以技能等級 10 為準，來源 ArenaDoro 中文圖鑑（與遊戲內說明一致）；武器數值與爆裂冷卻來自國際版 Fandom 技能表（與 BlaBlaLink 原生表核對）。角色卡片圖片（含目前穿著的造型圖）來自<a href="https://nikke-goddess-of-victory-international.fandom.com/wiki/Home" target="_blank" rel="noopener">國際版 Fandom 圖鑑</a>，點詳情角色圖後下半 UI 下滑退場、立繪框在版面內展開顯示全身／動態立繪，來自 Shifty Pad（BlaBlaLink）遊戲資源（載入失敗時以 Fandom 全身圖備援），立繪框下方可切換造型預覽、點立繪播放互動動畫（雙型態角色點一下播變身動畫切換型態、再點一下切回）、左上箭頭返回詳情；部隊 logo 為遊戲 Squad Info 圖，經<a href="https://www.reddit.com/r/NIKKEGoddessofVictory/comments/1w6twzq/nikke_squad_logos/" target="_blank" rel="noopener">Reddit 整理相簿</a>裁切去背；聯動部隊暫無圖、維持純文字。詳情頁上方分類標籤皆可點選看說明，部隊介紹文為官方繁中（BlaBlaLink 原生表）。
+    技能說明以技能等級 10 為準，來源 ArenaDoro 中文圖鑑（與遊戲內說明一致）；武器數值與爆裂冷卻來自國際版 Fandom 技能表（與 BlaBlaLink 原生表核對），武器中文名為台服官方公告的官方譯名（查不到的保留英文原名）。角色卡片圖片（含目前穿著的造型圖）來自<a href="https://nikke-goddess-of-victory-international.fandom.com/wiki/Home" target="_blank" rel="noopener">國際版 Fandom 圖鑑</a>，點詳情角色圖後下半 UI 下滑退場、立繪框在版面內展開顯示全身／動態立繪，來自 Shifty Pad（BlaBlaLink）遊戲資源（載入失敗時以 Fandom 全身圖備援），立繪框下方可切換造型預覽、點立繪播放互動動畫（雙型態角色點一下播變身動畫切換型態、再點一下切回）、左上箭頭返回詳情；部隊 logo 為遊戲 Squad Info 圖，經<a href="https://www.reddit.com/r/NIKKEGoddessofVictory/comments/1w6twzq/nikke_squad_logos/" target="_blank" rel="noopener">Reddit 整理相簿</a>裁切去背；聯動部隊暫無圖、維持純文字。詳情頁上方分類標籤皆可點選看說明，部隊介紹文為官方繁中（BlaBlaLink 原生表）。
   </footer>
 </div>
 
-<div class="version-badge" aria-label="網站版本">v2026.12.26-1</div>
+<div class="version-badge" aria-label="網站版本">v2026.12.26-3</div>
 
 <div class="info-modal" id="infoModal" hidden role="dialog" aria-modal="true" aria-labelledby="infoTitle">
   <div class="info-card">
@@ -1628,7 +1629,7 @@ var lbStatusPair = ["", ""]; /* 全身模式狀態文字 [中, 英] */
 var syncState = { kind: "snap", zh: "尚未連結試算表", en: "No sheet linked yet" };
 var FOOTER_ZH = null;
 var FOOTER_EN = "Tier recommendations, investment and CP come from the sheet you link (catalog / Owned / Not Owned / Lines tabs); the page fetches that sheet\u2019s latest data on open. " +
-  "Skill descriptions are at skill level 10, from the ArenaDoro Chinese guide (matching in-game text; kept in Chinese in English mode); weapon stats and Burst cooldowns come from the international Fandom skill tables (cross-checked with BlaBlaLink). Character card images (including the currently worn costume) come from the <a href=\"https://nikke-goddess-of-victory-international.fandom.com/wiki/Home\" target=\"_blank\" rel=\"noopener\">international Fandom wiki</a>. Tapping the portrait on the detail page slides the lower UI away and expands the full-body / animated standee in place, using Shifty Pad (BlaBlaLink) game assets (Fandom full-body art as fallback); below the standee you can switch costume previews, tap the standee to play its interaction animation (dual-form characters transform on tap and switch back on the next tap), and use the top-left arrow to return. Squad logos are in-game Squad Info art, cropped and de-backgrounded from a <a href=\"https://www.reddit.com/r/NIKKEGoddessofVictory/comments/1w6twzq/nikke_squad_logos/\" target=\"_blank\" rel=\"noopener\">Reddit album</a>; collab squads have no logo yet and stay text-only. The category tags at the top of the detail page are tappable for explanations; squad descriptions are the official Traditional Chinese text (BlaBlaLink), translated here in English mode.";
+  "Skill descriptions are at skill level 10, from the ArenaDoro Chinese guide (matching in-game text; kept in Chinese in English mode); weapon stats and Burst cooldowns come from the international Fandom skill tables (cross-checked with BlaBlaLink); Chinese weapon names are the official TW announcement names (English kept where no official Chinese name was found). Character card images (including the currently worn costume) come from the <a href=\"https://nikke-goddess-of-victory-international.fandom.com/wiki/Home\" target=\"_blank\" rel=\"noopener\">international Fandom wiki</a>. Tapping the portrait on the detail page slides the lower UI away and expands the full-body / animated standee in place, using Shifty Pad (BlaBlaLink) game assets (Fandom full-body art as fallback); below the standee you can switch costume previews, tap the standee to play its interaction animation (dual-form characters transform on tap and switch back on the next tap), and use the top-left arrow to return. Squad logos are in-game Squad Info art, cropped and de-backgrounded from a <a href=\"https://www.reddit.com/r/NIKKEGoddessofVictory/comments/1w6twzq/nikke_squad_logos/\" target=\"_blank\" rel=\"noopener\">Reddit album</a>; collab squads have no logo yet and stay text-only. The category tags at the top of the detail page are tappable for explanations; squad descriptions are the official Traditional Chinese text (BlaBlaLink), translated here in English mode.";
 function costumeOptName(o){
   if(o.fav) return L("珍藏品桌布", "Favorite Item Wallpaper");
   if(!o.costumeId) return L("預設", "Default");
@@ -2642,25 +2643,27 @@ CODE_CYCLE.forEach(function(c,i){
   CODE_BEATS[c] = CODE_CYCLE[(i+1)%CODE_CYCLE.length];
   CODE_WEAK[c] = CODE_CYCLE[(i+CODE_CYCLE.length-1)%CODE_CYCLE.length];
 });
+/* 武器說明照官方 WEAPON INFO：desc 為官方一句話說明，
+   perf 為槍械性能五項 [最大裝彈數, 換彈時間, 發射速度, 射程加成, 操作類型] */
 var WEAPON_INFO = {
-  "步槍":{en:"Assault Rifle",range:"中距離",rate:"全自動・中速",mag:"中等",
-    desc:"最泛用的主力武器，中距離穩定輸出，瞄準與操作都直覺，多數場合都能上場。",
-    traits:["中距離命中與傷害最穩定，太近太遠都會衰減","全自動持續射擊，爆裂量表累積速度中等","泛用性高，配裝與詞條要求相對寬容"]},
-  "衝鋒槍":{en:"Submachine Gun",range:"近距離",rate:"全自動・高速",mag:"多",
-    desc:"近距離高射速武器，子彈量大、爆裂量表累積快，貼近敵人時火力兇猛。",
-    traits:["近距離最佳，距離拉開後命中與傷害明顯下降","射速快、彈匣大，適合快速累積爆裂量表","單發傷害低，靠命中數與觸發型技能吃飯"]},
-  "霰彈槍":{en:"Shotgun",range:"近距離",rate:"半自動・低速",mag:"少",
-    desc:"一次打出多顆彈丸的近戰爆發武器，貼臉全彈命中時傷害驚人，距離是命門。",
-    traits:["彈丸全數命中核心時爆發最高，距離越遠散布越開","對大型目標與部位破壞特別有效","彈匣小、換彈頻繁，需要抓準射擊節奏"]},
-  "狙擊步槍":{en:"Sniper Rifle",range:"遠距離",rate:"蓄力・單發",mag:"少",
-    desc:"蓄力後單發高傷的遠距離武器，瞄準核心一發入魂，是打 Boss 部位的主力。",
-    traits:["按住蓄力、放開射擊，滿蓄力傷害最高","遠距離命中穩定，適合點掉 Boss 部位與遠處目標","彈匣小、射速慢，爆裂量表累積偏慢"]},
-  "機槍":{en:"Machine Gun",range:"中～遠距離",rate:"全自動・預熱後高速",mag:"最大",
-    desc:"彈匣最大的持續壓制武器，預熱後射速拉滿，長時間不停火是它的招牌。",
-    traits:["開火需短暫預熱，之後射速與命中都進入最佳狀態","彈匣極大、換彈慢，適合長時間站樁輸出","持續命中累積爆裂量表穩定，對付成群敵人強勢"]},
-  "發射器":{en:"Rocket Launcher",range:"中距離",rate:"蓄力・範圍爆炸",mag:"少",
-    desc:"蓄力發射爆炸彈的範圍武器，一發清一群，爆裂量表累積速度名列前茅。",
-    traits:["爆炸範圍傷害，清雜兵與打部位都好用","蓄力射擊，滿蓄力範圍與傷害最大","彈匣小，靠範圍命中快速累積爆裂量表"]}
+  "步槍":{code:"AR",en:"Assault Rifle",range:"中距離",rate:"較快",mag:"中",
+    desc:"平衡性極佳，足可應對各種狀況。",
+    perf:["中","快","較快","中距離","普通型"]},
+  "衝鋒槍":{code:"SMG",en:"Submachine Gun",range:"近距離",rate:"快",mag:"多",
+    desc:"射程相對較短，但連射能力出色。",
+    perf:["多","較快","快","近距離","普通型"]},
+  "發射器":{code:"RL",en:"Rocket Launcher",range:"無",rate:"慢",mag:"少",
+    desc:"攻擊範圍大，適合對付密集的敵人。",
+    perf:["少","較慢","慢","無","蓄力型"]},
+  "狙擊步槍":{code:"SR",en:"Sniper Rifle",range:"遠距離",rate:"慢",mag:"少",
+    desc:"射程遠，可進行精確射擊，繼而可以打擊敵人的特定部位。",
+    perf:["少","較慢","慢","遠距離","蓄力型"]},
+  "機槍":{code:"MG",en:"Machine Gun",range:"中距離",rate:"漸漸加快",mag:"非常多",
+    desc:"裝彈數與連射力俱佳，適合對付不斷湧上來的敵人。",
+    perf:["非常多","慢","漸漸加快","中距離","普通型"]},
+  "霰彈槍":{code:"SG",en:"Shotgun",range:"近距離",rate:"較慢",mag:"少",
+    desc:"可發射霰彈，對近處的敵人有著極強的殺傷力。",
+    perf:["少","較快","較慢","近距離","普通型"]}
 };
 var TYPE_INFO = {
   "火力型":{en:"Attacker",desc:"隊伍的輸出核心。攻擊力最高、體力與防禦最低，技能多半圍繞增傷與爆發，裝備詞條也以攻擊、爆擊、優越代碼等輸出詞條為主。",
@@ -2692,6 +2695,14 @@ var BURST_INFO = {
    爆裂冷卻秒數, 蓄力秒數, 滿蓄力傷害%]；蓄力兩欄僅狙擊／發射器有值。
    射速不在技能表內，依武器類型標準值顯示，例外角色逐隻標在 FIRE_RATE_EX。 */
 var WEAPON_STATS = {"艾瑪":["Special Therapy",300,2.5,5.57,200,0.05,40,null,null],"普麗瓦蒂":["Team Chemistry",60,1,13.65,200,0.2,40,null,null],"西格娜":["Soap Opera",120,1,8.1,200,0.1,20,null,null],"波莉":["Wild Hound",9,1.5,201.5,200,0.2,40,null,null],"米蘭達":["Inflexible",120,1.43,10.8,250,0.1,20,null,null],"布麗德":["Perfect Line",60,1.3,14.29,200,0.2,40,null,null],"索林":["Crimson Crusader",120,2,5.85,250,0.1,40,null,null],"迪塞爾":["Wanderlust",300,2.16,5.38,200,0.05,20,null,null],"貝斯蒂":["Pure Monster",6,2,61.3,200,1.4,40,1,250],"銀華":["Perfectionist",6,2.33,71.07,200,2.9,20,1,250],"吉蘿婷":["Unbridled Solitude",300,2.5,5.57,200,0.05,40,null,null],"梅登":["Misconception",9,0.67,231.6,200,0.45,40,null,null],"D":["Storm Eye",120,1.5,8.73,200,0.1,40,null,null],"海倫":["Honorable",6,2,69.04,200,2.8,40,1,250],"尼恩：藍色海洋":["Big Big Wave",300,2.5,5.57,200,0.05,40,null,null],"馬斯特":["Ferocity",120,1.5,8.73,200,0.1,20,null,null],"海倫：海藍寶石":["Battleship",60,1,13.65,200,0.2,20,null,null],"瑪律恰那":["Rational Eyes",9,1.5,201.5,200,0.2,20,null,null],"基里":["Cloud Eye",6,2,61.3,200,1.4,40,1,250],"普麗瓦蒂：不友善的女僕":["Demanding Lover",9,2,182.1,200,0.2,40,null,null],"D：殺手妻子":["Hidden Edge",6,2,69.04,200,2.8,20,1,250],"茨瓦伊":["President Junior",9,1.5,100.75,200,0.35,20,null,null],"潘托姆":["Midnight Thief",60,2,15.78,200,0.25,40,null,null],"梅登：冰玫瑰":["Diamond Dust",6,2,61.3,200,1.82,40,1,250],"吉蘿婷：寒冬殺手":["Brave Sword",60,1,13.65,200,0.2,40,null,null],"拉毗：小紅帽":["Seven Dwarves Zero",300,2.5,5.57,200,0.05,40,null,null],"馬斯特：浪漫的女僕":["Romantic Burst",300,2.5,5.57,200,0.05,40,null,null],"安克：天真的女僕":["Innocent Question",6,2,61.3,200,1.4,40,1,250],"阿爾卡娜":["Fortune Teller",6,2.5,64.04,200,1.5,40,1,250],"K":["Double Hazard",120,1.8,4.55,200,0.1,40,null,null],"索拉":["Turbulence",6,2,61.3,200,1.4,40,1,250],"艾瑪：戰術升級":["Special Therapy T",300,2.5,5.57,200,0.05,20,null,null],"貝斯蒂：戰術升級":["Pure Monster T",8,2,22.44,200,0.65,40,2,200],"銀華：戰術升級":["Perfectionist T",6,2,69.04,200,2.8,20,1,250],"德爾塔：怪盜忍者":["Ninja Force",300,2.5,5.57,200,0.05,40,null,null],"索林：霜雪車票":["Cozy Passage",9,1.5,201.5,200,0.2,40,null,null],"迪塞爾：冬日甜心":["Candy Line",6,2,61.3,200,1.4,40,1,250],"布麗德：靜默軌道":["Silent Steam",9,1.5,201.5,200,0.2,20,null,null],"蕾貝兒":["Gloomy Mood",60,1,13.65,200,0.2,20,null,null],"E.H.":["Heavenward",120,1,10.12,250,0.1,40,null,null],"阿爾卡娜：命運伴侶":["Bittersweet",9,2.33,222.8,200,0.2,20,null,null],"阿維斯塔":["Lonely Pride",300,2.5,5.57,200,0.05,20,null,null],"瑪律恰那：海洋進修":["Rescue the Penguin",60,1,13.65,200,0.2,40,null,null],"思凱":["Jet Stream",6,2.17,70.08,200,2.85,40,1,250],"基里：眼花魯道夫":["Misty Road",300,2.5,5.57,200,0.05,40,null,null],"麥斯威爾":["My Cutey",6,2,69.04,200,2.8,40,1,250],"尤妮":["Forbidden Gift",6,2,61.3,200,1.4,20,1.5,350],"麗塔":["Drill Punch",120,1.5,8.73,200,0.1,20,null,null],"尤莉亞":["Classical Adagio",60,1.2,14.07,200,0.2,40,null,null],"桑迪":["Mighty Bomber",6,0.5,61.3,200,3.45,20,1,250],"德雷克":["Sadistic Carnival",9,0.5,214.3,200,0.45,40,null,null],"克拉烏":["Genocide",120,1.67,5.59,250,0.1,40,null,null],"佩珀":["VitaMax",9,0.67,231.6,200,0.45,20,null,null],"艾德米":["Affection's End",6,1.73,67.37,200,2.7,20,1,250],"豺狼":["T.O.P.",6,0.67,65.02,200,3.55,20,1,250],"拉普拉斯":["Hero Syndrome",6,2.33,63.11,200,1.45,40,1,250],"吉爾提":["Soft Belt",9,2.67,231.4,200,0.2,20,null,null],"森":["Heavy Talker",60,1,13.65,200,0.2,20,null,null],"坎西":["Most Wanted",120,1.67,4.47,200,0.1,20,null,null],"安妮：奇蹟仙女":["Mayfly",6,2,61.3,200,1.4,60,1,250],"艾菲涅爾":["The Trickster",120,1,10.12,250,0.1,40,null,null],"娜嘉":["Elegant Nocturne",9,1.5,204.8,200,0.2,20,null,null],"蒂亞":["Chase Nail",6,2,61.3,200,1.4,40,1,250],"托比":["Energetic Survivor",60,1,14.2,200,0.2,20,null,null],"伊萊格":["Boomstick",300,2.5,5.57,200,0.05,20,null,null],"吉洛":["Anchoret",300,2.5,5.57,200,0.05,40,null,null],"特羅尼":["Transistor",6,2,69.04,200,2.8,40,1,250],"愛因":["Young Punk",6,2,69.04,200,2.8,40,1,250],"坎西：逃生女王":["Secret Exit",120,1,5.06,250,0.074,40,null,null],"芙羅拉":["Natural Garden",300,2.5,5.57,200,0.05,40,null,null],"瑪娜":["Somnus",60,1.67,15.07,200,0.25,40,null,null],"特蕾娜":["Mother Nature",6,0.83,68.59,200,3.6,20,1,250],"米哈拉：羈絆鎖鏈":["Bonding Heart",300,2.5,5.57,200,0.05,40,null,null],"莫莉":["Mole's Forest",60,1,13.65,200,0.2,20,null,null],"伊萊格：BOOM與驚嚇":["BFG",300,2.5,5.57,200,0.05,40,null,null],"白鶴":["Oath of Goodwill",6,2,69.04,200,2.8,40,1,250],"尼恩：透視之眼":["All Breaker",6,2,61.3,200,0.75,40,1,250],"拉普拉斯：究極英雄":["Ultimate Hero Syndrome",120,2.5,2.5,200,1.5,40,1,250],"麥斯威爾：平凡技師":["My Heavenly Cutey",6,2,69.04,200,2.8,20,1,250],"德雷克：終極反派":["Villain Night Carnival",9,1.5,201.5,200,0.2,40,null,null],"吉爾提：神力兔女郎":["Rumble Stomper",6,2,69.04,200,2.8,40,1,250],"森：疾速兔女郎":["Blink Carrot",6,2,69.04,200,2.8,40,1,250],"舒格":["Cold Zeal",9,0.67,231.6,200,0.45,40,null,null],"艾可希雅":["Utopia Unsealed",6,2,69.04,200,2.8,20,1,250],"愛麗絲":["Amazing Wonderland",6,2,69.04,200,2.8,40,1.5,350],"布蘭兒":["White Pollux",60,1,13.65,200,0.2,60,null,null],"諾亞爾":["Black Castor",9,0.23,204.6,200,0.45,40,null,null],"普琳瑪":["Sloth",6,1.5,65.95,200,2.65,20,1,250],"梅里":["Kindness",9,1.5,201.5,200,0.2,40,null,null],"米爾克":["Flawless Victory",6,2,69.04,200,2.8,40,1,250],"尤爾夏":["Extreme Altruism",6,1.87,68.23,200,2.75,40,1,250],"魯德米拉":["Snow Phantom",120,2.76,10.32,200,0.15,20,null,null],"露菲":["Shopaholic",60,1,13.65,200,0.2,20,null,null],"楊":["Monopoly",6,2,61.3,200,1.4,20,1.5,350],"朵拉":["Risk Taker",6,2,69.04,200,2.8,20,1,250],"諾薇兒":["Sixth Sense",120,1,8.1,200,0.1,20,null,null],"富克旺":["Incandescence",60,1.3,14.29,200,0.2,40,null,null],"櫻花":["Ichigenkin",6,1.67,67,200,2.7,40,1,250],"毒蛇":["Rust Chaser",9,0.56,220.4,200,0.45,20,null,null],"可可":["Cocorella",6,2,69.04,200,2.8,20,1,250],"索達":["Bright Cleaner",300,2.5,5.57,200,0.05,20,null,null],"餅乾":["Happy Puppy",6,2,61.3,200,1.4,40,1,250],"萊伊":["Steel Baby",120,1.83,9.15,200,0.1,20,null,null],"阿莉亞":["Heavenward Aria",300,2.33,5.47,200,0.05,40,null,null],"諾伊斯":["Make Some Noise",6,2,61.3,200,1.4,40,1,250],"沃綸姆":["Volume Max",120,1.5,8.73,200,0.1,20,null,null],"露菲：冬日購物狂":["Shopaholic",60,1,13.65,200,0.2,20,null,null],"羅珊娜":["Golden Thompson",300,1.67,5.1,200,0.05,40,null,null],"梅里：海灣女神":["Summer Shot",6,1.5,65.95,200,2.65,20,1,250],"尼羅":["Meow Meow",120,1.3,8.39,200,0.1,20,null,null],"阿妮斯：閃耀夏日":["Libertine Aqua",5,2,259.2,200,0.25,40,null,null],"魯德米拉：冬日之主":["Savior in the Snow",300,3,5.86,200,0.05,40,null,null],"米卡：雪地夥伴":["Winter Salute",120,2,11.7,250,0.1,20,null,null],"萊昂納":["Lion's Roar",9,1.5,201.5,200,0.2,20,null,null],"牡丹":["Dragon Head",60,1.5,14.71,200,0.25,40,null,null],"愛德":["The Classic",60,1.5,14.71,200,0.25,20,null,null],"貝伊":["Victory Fanfare",6,2,61.3,200,1.4,40,1,250],"索達：閃亮兔女郎":["Undiminished",9,0.67,231.6,200,0.45,40,null,null],"愛麗絲：仙境兔女郎":["My Little Carrot",120,1,10.12,250,0.1,40,null,null],"克雷伊":["You Can Do It",120,1,10.12,250,0.1,40,null,null],"羅珊娜：高雅海洋":["Golden Thompson",60,1,13.65,200,0.2,20,null,null],"櫻花：夏日綻放":["Ichigenkin",60,1,13.65,200,0.2,40,null,null],"露姬":["Jackpot",6,2.33,71.07,200,2.9,20,1,250],"魯瑪妮":["Look At Me",6,0.6,56.38,200,3.25,20,1,250],"布蕾德":["Chewing Tasty",6,2,69.04,200,2.8,20,1,250],"克勞斯特":["Whip, Pop, Ding!",6,2,61.3,200,1.4,20,1,250],"米爾克：花漾兔女郎":["Shy Rabbit",6,2,69.04,200,2.8,40,1,250],"愛德：特務兔女郎":["The Agent",6,2,69.04,200,2.8,20,1,250],"薇爾維特":["Femme Fatale",6,2,69.04,200,2.8,20,1,250],"阿妮斯：超級巨星":["Twinkle Star",6,2,61.3,200,1.4,20,1,250],"敏特":["Coyly Star",6,2,61.3,200,1.4,20,1,250],"普莉卡":["Chasing Star",6,2,69.04,200,2.8,40,1,250],"方舟黑色遊俠":["Crying Black",60,1,13.65,200,0.2,40,null,null],"貝洛塔：南瓜女巫":["Candy Shot",6,2,61.3,200,1.4,40,1,250],"布蕾德：聖誕蛋糕":["Yummy Present",6,2,69.04,200,2.8,20,1,250],"白雪公主":["Seven Dwarves",60,1.5,14.71,200,0.25,40,null,null],"伊莎貝爾":["Extreme Obsessor",9,1.86,210.7,200,0.2,40,null,null],"長髮公主":["Holy Grace",6,2.3,62.95,200,1.45,60,1,250],"紅蓮":["Fleetly Fading",20,2.3,27.08,200,0.45,40,null,null],"哈蘭":["Death Sentence",6,2.3,70.89,200,2.9,40,1,250],"諾雅":["Metal Cocoon",6,2.5,32.02,200,1.5,40,1,250],"神罰":["New Dawn",300,2.3,7.71,200,0.05,40,null,null],"尼希利斯塔":["End of the Old World",6,2,69.04,200,2.8,20,1,250],"桃樂絲":["Ungrateful OZ",60,1,13.65,200,0.2,20,null,null],"小紅帽":["Wolfsbane",6,2,69.04,200,2.8,40,1,250],"白雪公主：純真年代":["Seven Dwarves II",60,1,13.65,200,0.05,40,null,null],"紅蓮：暗影":["Fleetly Fading",9,2,57.29,200,1.25,40,0.3,150],"皇冠":["Your Majesty",300,2.5,5.57,200,0.05,20,null,null],"長髮公主：純潔恩典":["Holy Grace",6,2,69.04,200,2.8,20,1,250],"灰姑娘":["Glass Slippers",24,2,32.11,200,0.225,40,1,200],"格拉維":["Writer's Eraser",60,1,17.91,200,0.45,20,null,null],"小美人魚":["Spindrift",120,1,10.12,250,0.1,20,null,null],"桃樂絲：機緣巧遇":["Ungrateful OZ",9,1.5,201.5,200,0.2,40,null,null],"娜由塔":["Nirvana",120,1.5,8.73,200,0.1,20,null,null],"莉貝雷利奧":["Calm Horizon",6,2,69.04,200,2.8,40,1.5,250],"鐘鳴":["Chime Bell",120,1,8.1,200,0.1,20,null,null],"白雪公主：重型武裝":["Seven Dwarves I + II",6,2,69.04,200,2.8,40,1.2,250],"灰姑娘：琉璃波光":["Glass Slippers",300,2.5,5.57,200,0.05,40,null,null],"瑪麗安：女王":["Perfect World",300,2.5,5.57,200,0.05,40,null,null],"紅蓮：弒神":["Beyond the Fade",9,1.17,107.57,200,1.7,40,null,null],"長髮公主：聖域":["Holy Grace",6,2,61.3,200,1.4,20,1,250],"真紀真":["Unknown Weapon",120,1.5,8.73,200,0.1,20,null,null],"帕瓦":["Powerful Power",6,2,61.3,200,1.4,40,1,250],"2B":["Virtuous Rifle",90,1,5.99,200,0.2,40,null,null],"A2":["Type-40 Blade",6,1.5,67.65,200,1.3,40,1,250],"雷姆":["Demon's Mighty Grip",300,2.5,5.57,200,0.05,20,null,null],"愛蜜莉雅":["Freezing Breath",6,2,61.3,200,1.4,40,1,250],"明日香":["Lightweight Assault Rifle",20,1,18.76,200,0.3,40,null,null],"零":["Heavy Gatling Gun for Subdual",300,2.5,5.57,200,0.05,40,null,null],"真理":["Long-Range Precision Rifle",6,2,69.04,200,2.8,20,1,250],"明日香：WILLE":["Mass Annihilation Machine Gun",300,2.33,5.47,200,0.05,40,null,null],"零（暫稱）":["Suppressive Assault Rifle",60,1.5,14.71,200,0.25,40,null,null],"伊芙":["Drone 2.0",60,1,13.65,200,0.2,40,null,null],"蕾雯":["Cryo Blade",6,2,61.3,200,1.4,40,1,250],"艾達":["Burst Crossbow",6,2,61.3,200,1.4,40,1,250],"吉兒":["Lightning Eagle",9,1,71.09,200,1.1,40,null,null],"千束":["Suppressive Submachine Gun",120,1,10.12,250,0.1,40,null,null],"瀧奈":["Tactical Sniper Rifle",6,2,69.04,200,2.8,20,1,250],"QUEEN（真）":["Iron Verdict",9,1.5,201.5,200,0.2,40,null,null],"雪子":["Crimson Bloom",300,2.5,5.57,200,0.05,40,null,null]};
+/* 武器中文官方名（台版官方公告／官方轉載對照；查不到官方中文名的 7 名保留英文原名：尤莉亞、克拉烏、艾德米、阿莉亞、諾伊斯、伊莎貝爾、諾雅） */
+var WEAPON_NAME_ZH = {"艾瑪":"特別治療師","普麗瓦蒂":"戰友之冠","西格娜":"戲劇性","波莉":"野狗","米蘭達":"死板","布麗德":"完美線條","索林":"猩紅十字軍","迪塞爾":"神奇軌道","貝斯蒂":"純粹怪物","銀華":"完美主義者","吉蘿婷":"孤獨自由","梅登":"無意義的常識","D":"風暴中心","海倫":"光榮","尼恩：藍色海洋":"超級大海浪","馬斯特":"窮凶極惡","海倫：海藍寶石":"戰艦","瑪律恰那":"理性之眼","基里":"天眼","普麗瓦蒂：不友善的女僕":"野蠻情人","D：殺手妻子":"隱匿之刃","茨瓦伊":"領袖少女","潘托姆":"午夜神偷","梅登：冰玫瑰":"鑽石塵埃","吉蘿婷：寒冬殺手":"勇氣之刃","拉毗：小紅帽":"七個小矮人零","馬斯特：浪漫的女僕":"浪漫之心","安克：天真的女僕":"天真的疑惑","阿爾卡娜":"預言家","K":"危險對決","索拉":"亂流","艾瑪：戰術升級":"特別治療師 T","貝斯蒂：戰術升級":"純粹怪物T","銀華：戰術升級":"完美主義者T","德爾塔：怪盜忍者":"忍者之力","索林：霜雪車票":"溫馨旅途","迪塞爾：冬日甜心":"蜜糖軌道","布麗德：靜默軌道":"無聲蒸汽","蕾貝兒":"陰鬱心緒","E.H.":"向天而行","阿爾卡娜：命運伴侶":"苦澀甜蜜","阿維斯塔":"孤傲榮光","瑪律恰那：海洋進修":"企鵝救援","思凱":"噴射氣流","基里：眼花魯道夫":"迷霧之路","麥斯威爾":"我的乖寶寶","尤妮":"禁忌之禮","麗塔":"鑽頭重擊","桑迪":"非凡轟炸機","德雷克":"暴虐狂歡節","佩珀":"維他命香膏","豺狼":"T.O.P.","拉普拉斯":"英雄症候群","吉爾提":"軟帶","森":"聒噪","坎西":"清單第一","安妮：奇蹟仙女":"蜉蝣","艾菲涅爾":"技巧大師","娜嘉":"優雅的夜曲","蒂亞":"追魂釘","托比":"富有生機的倖存者","伊萊格":"爆彈槍","吉洛":"隱遁者","特羅尼":"電晶體","愛因":"龐克少女","坎西：逃生女王":"秘密出口","芙羅拉":"自然花園","瑪娜":"索姆納斯","特蕾娜":"大自然之母","米哈拉：羈絆鎖鏈":"羈絆之心","莫莉":"莫耳之森","伊萊格：BOOM與驚嚇":"BFG","白鶴":"善之誓約","尼恩：透視之眼":"萬物破壞者","拉普拉斯：究極英雄":"究極英雄症候群","麥斯威爾：平凡技師":"我的神聖寶貝","德雷克：終極反派":"反派夜祭","吉爾提：神力兔女郎":"轟鳴重拳","森：疾速兔女郎":"閃光兔蘿","舒格":"暖冰","艾可希雅":"未鎖定的烏托邦","愛麗絲":"奇妙仙境","布蘭兒":"白色波魯克斯","諾亞爾":"黑色卡斯托爾","普琳瑪":"懶骨頭","梅里":"善良之心","米爾克":"完美勝利","尤爾夏":"利他之冠","魯德米拉":"冰雪力量","露菲":"購物狂","楊":"壟斷","朵拉":"冒險家","諾薇兒":"第六感","富克旺":"超熱","櫻花":"一弦琴","毒蛇":"慾望追逐者","可可":"可可瑞麗","索達":"纖塵不染","餅乾":"快樂小狗","萊伊":"金剛寶貝","沃綸姆":"最大音量","露菲：冬日購物狂":"購物狂","羅珊娜":"黃金士兵","梅里：海灣女神":"夏日一擊","尼羅":"喵嗚喵嗚","阿妮斯：閃耀夏日":"不羈之水","魯德米拉：冬日之主":"雪地救星","米卡：雪地夥伴":"冬日禮炮","萊昂納":"獅子吼","牡丹":"龍頭","愛德":"典雅","貝伊":"勝利號角","索達：閃亮兔女郎":"堅定不移","愛麗絲：仙境兔女郎":"小小胡蘿蔔","克雷伊":"You Can Do It","羅珊娜：高雅海洋":"黃金士兵","櫻花：夏日綻放":"一弦琴","露姬":"一擊必中","魯瑪妮":"瞄我","布蕾德":"品嚐美味","克勞斯特":"揮、碰、叮！","米爾克：花漾兔女郎":"靦腆兔子","愛德：特務兔女郎":"特務","薇爾維特":"蛇蠍美人","阿妮斯：超級巨星":"閃亮之星","敏特":"柔耀之星","普莉卡":"逐光之星","方舟黑色遊俠":"極黑咆哮","貝洛塔：南瓜女巫":"糖果發射器","布蕾德：聖誕蛋糕":"美味獻禮","白雪公主":"七個小矮人","長髮公主":"聖恩","紅蓮":"花無十日紅","哈蘭":"宣判","神罰":"新世紀","尼希利斯塔":"舊世界的末日","桃樂絲":"忘恩負義的奧茲","小紅帽":"狼毒","白雪公主：純真年代":"七個小矮人 II","紅蓮：暗影":"花無十日紅","皇冠":"尊敬的陛下","長髮公主：純潔恩典":"聖恩","灰姑娘":"水晶鞋","格拉維":"作家的橡皮擦","小美人魚":"泡沫","桃樂絲：機緣巧遇":"忘恩負義的奧茲","娜由塔":"涅槃","莉貝雷利奧":"寧靜的海平面","鐘鳴":"鐘鳴鈴","白雪公主：重型武裝":"七個小矮人 I + II","灰姑娘：琉璃波光":"水晶鞋","瑪麗安：女王":"完美世界","紅蓮：弒神":"花無十一日紅","長髮公主：聖域":"聖恩","真紀真":"未知武器","帕瓦":"充沛的力量","2B":"白色加農","A2":"四零式斬機刀","雷姆":"鬼之全力","愛蜜莉雅":"冰結的氣息","明日香":"突擊式輕型步槍","零":"壓制用中型格林機槍","真理":"遠程精密步槍","明日香：WILLE":"大規模殲滅專用機槍","零（暫稱）":"壓制用突擊步槍","伊芙":"2.0 版無人機","蕾雯":"極凍刀","艾達":"爆裂弩炮","吉兒":"閃電之鷹","千束":"壓制型衝鋒槍","瀧奈":"戰術型狙擊步槍","QUEEN（真）":"鐵腕裁決","雪子":"赤紅綻放"};
+function weaponNameHtml(ch, enName){
+  var zh = WEAPON_NAME_ZH[ch.name];
+  if(LANG !== "en" && zh && zh !== enName)
+    return esc(zh) + '<span class="weapon-name-en">' + esc(enName) + '</span>';
+  return esc(enName);
+}
 var FIRE_RATE = {"步槍":"12 發／秒","衝鋒槍":"24 發／秒",
   "霰彈槍":"1.5 發／秒（10 顆彈丸）","機槍":"預熱後最高 70 發／秒"};
 var FIRE_RATE_EX = {"吉兒":"2.5 發／秒","紅蓮：弒神":"1.5 發／秒",
@@ -2713,24 +2724,24 @@ var TIER_INFO = {
 };
 /* 說明彈窗英文版（武器／類型／企業／爆裂／評價／部隊介紹），中文原文在上方各 INFO 與 SQUAD_DESC */
 var WEAPON_INFO_EN = {
-  "步槍":{range:"Mid range",rate:"Full-auto · medium speed",mag:"Medium",
-    desc:"The most versatile mainstay weapon: stable mid-range damage with intuitive aiming and handling that works in most situations.",
-    traits:["Most stable hit rate and damage at mid range; falls off too close or too far","Full-auto fire with a medium Burst gauge fill rate","Highly versatile, with forgiving gear and line requirements"]},
-  "衝鋒槍":{range:"Close range",rate:"Full-auto · high speed",mag:"Large",
-    desc:"A high-rate close-range weapon with a big magazine and fast Burst gauge fill; fierce when up close.",
-    traits:["Best up close; hit rate and damage drop noticeably with distance","Fast fire rate and large magazine, great for filling the Burst gauge quickly","Low damage per shot; relies on hit count and on-hit skills"]},
-  "霰彈槍":{range:"Close range",rate:"Semi-auto · slow",mag:"Small",
-    desc:"A close-range burst weapon firing multiple pellets at once; devastating when every pellet lands point-blank, so distance is everything.",
-    traits:["Highest burst when all pellets hit the core; spread widens with distance","Especially effective against large targets and part destruction","Small magazine and frequent reloads; timing your shots matters"]},
-  "狙擊步槍":{range:"Long range",rate:"Charge · single shot",mag:"Small",
-    desc:"A charged single-shot long-range weapon; one full-charge core hit can take out a boss part.",
-    traits:["Hold to charge, release to fire; full charge deals the most damage","Stable long-range accuracy, ideal for boss parts and distant targets","Small magazine and slow fire rate; Burst gauge fills slowly"]},
-  "機槍":{range:"Mid–long range",rate:"Full-auto · spins up",mag:"Largest",
-    desc:"The largest-magazine suppression weapon; after spinning up it fires nonstop for a long time, which is its signature.",
-    traits:["Needs a brief spin-up, then fire rate and accuracy peak","Huge magazine and slow reload; built for sustained stationary fire","Steady Burst gauge fill from continuous hits; strong against crowds"]},
-  "發射器":{range:"Mid range",rate:"Charge · AoE explosion",mag:"Small",
-    desc:"A charged explosive AoE weapon that clears groups in one shot, with one of the fastest Burst gauge fill rates.",
-    traits:["Explosive AoE damage, good for mobs and parts alike","Charged shots; full charge maximizes area and damage","Small magazine, but AoE hits fill the Burst gauge fast"]}
+  "步槍":{range:"Mid range",rate:"Fairly fast",mag:"Medium",
+    desc:"Excellent balance, able to handle all kinds of situations.",
+    perf:["Medium","Fast","Fairly fast","Mid range","Normal"]},
+  "衝鋒槍":{range:"Close range",rate:"Fast",mag:"Many",
+    desc:"Relatively short range, but excellent rapid-fire capability.",
+    perf:["Many","Fairly fast","Fast","Close range","Normal"]},
+  "發射器":{range:"None",rate:"Slow",mag:"Few",
+    desc:"Large attack area, suited to dealing with dense groups of enemies.",
+    perf:["Few","Fairly slow","Slow","None","Charge"]},
+  "狙擊步槍":{range:"Long range",rate:"Slow",mag:"Few",
+    desc:"Long range, enabling precise shots to strike specific parts of enemies.",
+    perf:["Few","Fairly slow","Slow","Long range","Charge"]},
+  "機槍":{range:"Mid range",rate:"Gradually speeds up",mag:"Very many",
+    desc:"Both magazine size and rapid-fire capability are excellent, suited to dealing with enemies that keep swarming in.",
+    perf:["Very many","Slow","Gradually speeds up","Mid range","Normal"]},
+  "霰彈槍":{range:"Close range",rate:"Fairly slow",mag:"Few",
+    desc:"Fires shotgun shells, with extremely strong lethality against nearby enemies.",
+    perf:["Few","Fairly fast","Fairly slow","Close range","Normal"]}
 };
 var TYPE_INFO_EN = {
   "火力型":{desc:"The team's damage core. Highest ATK, lowest HP and DEF; skills revolve around damage boosts and burst, and gear lines favor offensive stats like ATK, crit, and elemental advantage.",
@@ -2934,7 +2945,7 @@ function openInfo(kind, keep){
     var w=WEAPON_INFO[ch.weapon]||{}, we=WEAPON_INFO_EN[ch.weapon]||{}, ws=WEAPON_STATS[ch.name];
     title=L("武器資訊","Weapon Info");
     var wcells = ws ? [
-        [L("武器名","Weapon Name"), esc(ws[0])],
+        [L("武器名","Weapon Name"), weaponNameHtml(ch, ws[0])],
         [L("彈匣容量","Magazine"), ws[1]+L(" 發"," rounds")],
         [L("裝彈時間","Reload Time"), ws[2]+L(" 秒","s")],
         ws[7]!=null ? [L("蓄力時間","Charge Time"), ws[7]+L(" 秒","s")]
@@ -2949,11 +2960,17 @@ function openInfo(kind, keep){
         [L("最佳射程","Optimal Range"), esc(L(w.range,we.range)||"—")],
         [L("射擊方式","Fire Mode"), esc(L(w.rate,we.rate)||"—")],
         [L("彈匣","Magazine"), esc(L(w.mag,we.mag)||"—")]];
-    body=infoHero(iconImg(WEAPON_ICONS[ch.weapon],"big-icon weapon-big"), tr(ch.weapon),
+    var perfLabels=[L("最大裝彈數","Max Ammo"),L("換彈時間","Reload Time"),
+      L("發射速度","Fire Rate"),L("射程加成","Range Bonus"),L("操作類型","Control Type")];
+    var wperf=(w.perf||[]).map(function(v,i){
+      return [perfLabels[i], esc(L(v,(we.perf||[])[i]||v))];
+    });
+    body=infoHero(iconImg(WEAPON_ICONS[ch.weapon],"big-icon weapon-big"),
+      (w.code ? w.code+" " : "")+tr(ch.weapon),
       L(w.desc||"", we.desc||""), weaponTag(ch.weapon)) +
       infoSec(ws ? L(ch.name+" 的武器數值", dispName(ch)+"'s Weapon Stats")
                  : L("武器特性","Weapon Traits"), infoKv(wcells)) +
-      (w.traits ? infoSec(L("使用要點","Tips"), infoTraits(L(w.traits, we.traits||w.traits))) : "");
+      (wperf.length ? infoSec(L("槍械性能","Weapon Performance"), infoKv(wperf)) : "");
   }
   else if(kind==="type" && ch.type){
     var t=TYPE_INFO[ch.type]||{}, te=TYPE_INFO_EN[ch.type]||{};
