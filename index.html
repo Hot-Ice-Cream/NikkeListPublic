@@ -91,6 +91,10 @@ a{color:var(--info)}
 .chip[aria-pressed="true"]{background:var(--dark);color:var(--accent);border-color:var(--dark)}
 @media (prefers-color-scheme: dark){.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}}
 .chip .n{font-family:"Barlow Condensed",sans-serif;font-weight:600;opacity:.65;margin-left:4px}
+/* 評價多選（同 maimai 篩選膠囊、與個人版一致）：選中亮、未選暗；
+   全不選＝全部，此時「全部」亮、評價膠囊全暗；有選時未選與「全部」都暗 */
+.tierchips .chip[aria-pressed="false"]{opacity:.4;filter:saturate(.3)}
+.tierchips .chip[aria-pressed="false"]:hover{opacity:.75;filter:saturate(.7)}
 .listbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 2px 12px}
 .resultline{color:var(--muted);font-size:13.5px;margin:0;flex:1 1 auto;min-width:0}
 /* 卡片／列表切換：分段鈕，選中段深底黃字（深色模式反過來，跟評價膠囊一致） */
@@ -187,15 +191,12 @@ a{color:var(--info)}
 .detail-tags .tag-icon.code-icon,.detail-tags .tag-icon.type-icon{
   height:22px;max-width:26px;margin:-3px 0}
 .detail-tags .tag-icon.weapon-icon{height:22px;max-width:32px;margin:-3px 0}
-.sel-icon.maker-sel{height:30px;max-width:34px;object-fit:contain;filter:brightness(0);opacity:.85}
 /* 部隊 logo 是深灰單色圖，標籤固定淺底（比照表格色票，深淺模式都看得清楚）；
    純文字型 logo 較寬，用 max-width 收住、高度對齊其他標籤，不撐爆版面 */
 .tag.squad-tag{background:#eef0f2;color:#17191c;border-color:#cfd4da}
 .detail-tags .tag.squad-tag{background:#eef0f2;color:#17191c;border-color:transparent}
 .tag-icon.squad-icon{height:18px;max-width:52px}
 .detail-tags .tag-icon.squad-icon{height:22px;max-width:76px}
-.sel-icon.squad-sel{height:24px;max-width:64px;background:#eef0f2;border:1px solid var(--line);
-  border-radius:6px;padding:2px 4px;box-sizing:border-box}
 .icon-broken{display:none!important}
 .sel-wrap{display:flex;align-items:center;gap:5px}
 .sel-icon{height:20px;width:auto;max-width:22px;object-fit:contain;flex:none}
@@ -484,7 +485,7 @@ footer{color:var(--muted);font-size:13px;line-height:1.8;padding:8px 2px 0}
 .chip,.tab,.back,.sync button,.resultline button{
   transition:background-color .22s var(--ease),color .22s var(--ease),
   border-color .22s var(--ease),transform .16s var(--ease),box-shadow .22s var(--ease),
-  opacity .3s var(--ease)}
+  opacity .3s var(--ease),filter .3s var(--ease)}
 .chip:hover,.tab:hover{transform:translateY(-1px)}
 .chip:active,.tab:active,.back:active,.sync button:active{transform:scale(.96)}
 .selects select,.search input{transition:border-color .22s var(--ease),box-shadow .22s var(--ease)}
@@ -1042,7 +1043,7 @@ body.no-data .controls,body.no-data .listbar,body.no-data #grid{display:none}
   </footer>
 </div>
 
-<div class="version-badge" aria-label="網站版本">v2026.12.27-2</div>
+<div class="version-badge" aria-label="網站版本">v2026.12.27-4</div>
 
 <div class="info-modal" id="infoModal" hidden role="dialog" aria-modal="true" aria-labelledby="infoTitle">
   <div class="info-card">
@@ -1727,8 +1728,8 @@ function lbCaptionText(ch, opt){
 
 var state = {
   chars: [], byName: {},
-  q: "", tier: "全部",
-  filters: {code:"全部", weapon:"全部", type:"全部", burst:"全部", squad:"全部", owned:"全部"},
+  q: "", tiers: [],  /* 評價多選：選中的評價陣列，空陣列＝全部 */
+  filters: {code:"全部", weapon:"全部", type:"全部", burst:"全部", maker:"全部", squad:"全部", owned:"全部"},
   sort: "power", sortDir: "desc",  /* 預設依戰力降序（高→低），沒有戰力資料的排後面 */
   /* 顯示模式：card 卡片／list 列表；選擇記在網址 hash（#/list），
      重新整理、分享連結、進詳情再返回都維持，不用外部儲存（公開連結曾被擋） */
@@ -2042,6 +2043,21 @@ function distinct(key){
   }
   return out;
 }
+/* 企業篩選：「超標準」不另列選項，同時算原企業與朝聖者
+   （選極樂淨土含極樂淨土「超標準」；選朝聖者含全部超標準）；反常獨立、不併入 */
+function makerBase(v){ return (v||"").replace(/「超標準」$/,""); }
+function makerMatch(maker, sel){
+  if(sel==="朝聖者") return makerBase(maker)==="朝聖者" || (maker||"").indexOf("「超標準」")>=0;
+  return makerBase(maker)===sel;
+}
+function makerOptions(){
+  var seen = {}, out = [];
+  OPTION_ORDER.maker.concat(distinct("maker")).forEach(function(v){
+    var b = makerBase(v);
+    if(b && !seen[b]){ seen[b]=1; out.push(b); }
+  });
+  return out;
+}
 function renderStats(){
   var owned = state.chars.filter(function(c){return c.mine.owned;}).length;
   var powers = state.chars.map(function(c){return c.mine.power;})
@@ -2057,10 +2073,10 @@ function renderStats(){
 function renderTierChips(){
   var counts = {};
   state.chars.forEach(function(c){ counts[c.tier]=(counts[c.tier]||0)+1; });
-  var html = '<button type="button" class="chip" data-tier="全部" aria-pressed="'+(state.tier==="全部")+'">'+L("全部","All")+'<span class="n">'+state.chars.length+'</span></button>';
+  var html = '<button type="button" class="chip" data-tier="全部" aria-pressed="'+(state.tiers.length===0)+'">'+L("全部","All")+'<span class="n">'+state.chars.length+'</span></button>';
   TIERS.forEach(function(t){
     if(!counts[t]) return;
-    html += '<button type="button" class="chip sheet"'+sheetStyle(t)+' data-tier="'+esc(t)+'" aria-pressed="'+(state.tier===t)+'">'+esc(tr(t))+'<span class="n">'+counts[t]+'</span></button>';
+    html += '<button type="button" class="chip sheet"'+sheetStyle(t)+' data-tier="'+esc(t)+'" aria-pressed="'+(state.tiers.indexOf(t)>=0)+'">'+esc(tr(t))+'<span class="n">'+counts[t]+'</span></button>';
   });
   document.getElementById("tierChips").innerHTML = html;
 }
@@ -2070,6 +2086,7 @@ function renderSelects(){
     ["weapon",L("武器","Weapon"),distinct("weapon")],
     ["type",L("類型","Class"),distinct("type")],
     ["burst",L("爆裂階段","Burst Stage"),distinct("burst")],
+    ["maker",L("企業","Manufacturer"),makerOptions()],
     ["squad",L("部隊","Squad"),distinct("squad").sort(function(a,b){
       return LANG==="en" ? tr(a).localeCompare(tr(b),"en") : a.localeCompare(b,"zh-Hant"); })],
     ["owned",L("取得狀態","Ownership"),["已取得","未取得"]]
@@ -2080,10 +2097,10 @@ function renderSelects(){
       return '<option value="'+esc(v)+'"'+styleOf(v)+(state.filters[d[0]]===v?" selected":"")+'>'+esc(tr(v))+'</option>';
     }).join("");
     var preview = "";
-    var iconMap = d[0]==="code" ? CODE_ICONS : (d[0]==="weapon" ? WEAPON_ICONS : (d[0]==="squad" ? SQUAD_ICONS : null));
-    if(iconMap){
-      var iu = iconMap[state.filters[d[0]]];
-      preview = '<img class="sel-icon'+(d[0]==="squad"?" squad-sel":"")+'" alt="" aria-hidden="true" referrerpolicy="no-referrer"'+
+    /* 只有代碼下拉旁顯示圖標；武器／企業／部隊只留文字，不顯示 Logo */
+    if(d[0]==="code"){
+      var iu = CODE_ICONS[state.filters[d[0]]];
+      preview = '<img class="sel-icon" alt="" aria-hidden="true" referrerpolicy="no-referrer"'+
         (iu ? ' src="'+esc(iu)+'"' : ' hidden')+'>';
     }
     return '<label>'+d[1]+'<span class="sel-wrap">'+preview+'<select data-filter="'+d[0]+'" aria-label="'+d[1]+'"'+styleOf(state.filters[d[0]])+'>'+opts+'</select></span></label>';
@@ -2109,12 +2126,13 @@ function renderSelects(){
 function filtered(){
   var q = state.q.trim().toLowerCase().replace(/\s+/g,"");
   var list = state.chars.filter(function(c){
-    if(state.tier!=="全部" && c.tier!==state.tier) return false;
+    if(state.tiers.length && state.tiers.indexOf(c.tier)<0) return false;
     var f = state.filters;
     if(f.code!=="全部" && c.code!==f.code) return false;
     if(f.weapon!=="全部" && c.weapon!==f.weapon) return false;
     if(f.type!=="全部" && c.type!==f.type) return false;
     if(f.burst!=="全部" && c.burst!==f.burst) return false;
+    if(f.maker!=="全部" && !makerMatch(c.maker, f.maker)) return false;
     if(f.squad!=="全部" && c.squad!==f.squad) return false;
     if(f.owned==="已取得" && !c.mine.owned) return false;
     if(f.owned==="未取得" && c.mine.owned) return false;
@@ -2253,7 +2271,7 @@ function syncViewToggle(){
 }
 function renderGrid(animate){
   var list = filtered();
-  var active = state.q || state.tier!=="全部" ||
+  var active = state.q || state.tiers.length ||
     Object.keys(state.filters).some(function(k){return state.filters[k]!=="全部";});
   var powerSort = state.sort==="power";
   var noPowerData = powerSort && state.chars.length &&
@@ -4377,8 +4395,8 @@ function clearSheet(){
   SHEET_ID = "";
   updateSheetParam();
   setSetupError("");
-  state.q = ""; state.tier = "全部";
-  state.filters = {code:"全部",weapon:"全部",type:"全部",burst:"全部",squad:"全部",owned:"全部"};
+  state.q = ""; state.tiers = [];
+  state.filters = {code:"全部",weapon:"全部",type:"全部",burst:"全部",maker:"全部",squad:"全部",owned:"全部"};
   document.getElementById("search").value = "";
   if(state.current) closeDetail();
   applyData(FALLBACK);
@@ -4486,7 +4504,12 @@ window.addEventListener("pointercancel", endTierDrag);
 tierChipsEl.addEventListener("click", function(e){
   if(tierDragged){ tierDragged = false; return; }
   var btn = e.target.closest("[data-tier]"); if(!btn) return;
-  state.tier = btn.getAttribute("data-tier");
+  var t = btn.getAttribute("data-tier");
+  if(t==="全部"){ state.tiers = []; }
+  else{
+    var i = state.tiers.indexOf(t);
+    if(i>=0) state.tiers.splice(i,1); else state.tiers.push(t);
+  }
   renderTierChips(); renderGrid(true);
 });
 document.getElementById("selects").addEventListener("click", function(e){
@@ -4508,10 +4531,10 @@ document.getElementById("selects").addEventListener("change", function(e){
     var c = (key==="owned" ? OWNED_COLORS : SHEET_COLORS)[e.target.value];
     e.target.style.background = c ? c[0] : "";
     e.target.style.color = c ? c[1] : "";
-    if(key==="code" || key==="weapon" || key==="squad"){
+    if(key==="code"){
       var img = e.target.parentNode.querySelector(".sel-icon");
       if(img){
-        var u = (key==="code" ? CODE_ICONS : (key==="weapon" ? WEAPON_ICONS : SQUAD_ICONS))[e.target.value];
+        var u = CODE_ICONS[e.target.value];
         img.classList.remove("icon-broken");
         if(u){ img.src = u; img.hidden = false; } else { img.hidden = true; img.removeAttribute("src"); }
       }
@@ -4580,8 +4603,8 @@ document.getElementById("langToggle").addEventListener("click", function(e){
 });
 document.getElementById("resultLine").addEventListener("click", function(e){
   if(e.target.id!=="clearFilters") return;
-  state.q=""; state.tier="全部";
-  state.filters = {code:"全部",weapon:"全部",type:"全部",burst:"全部",squad:"全部",owned:"全部"};
+  state.q=""; state.tiers=[];
+  state.filters = {code:"全部",weapon:"全部",type:"全部",burst:"全部",maker:"全部",squad:"全部",owned:"全部"};
   document.getElementById("search").value="";
   renderTierChips(); renderSelects(); renderGrid(true);
 });
