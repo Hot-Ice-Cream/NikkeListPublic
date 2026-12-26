@@ -1042,7 +1042,7 @@ body.no-data .controls,body.no-data .listbar,body.no-data #grid{display:none}
   </footer>
 </div>
 
-<div class="version-badge" aria-label="網站版本">v2026.12.27-1</div>
+<div class="version-badge" aria-label="網站版本">v2026.12.27-2</div>
 
 <div class="info-modal" id="infoModal" hidden role="dialog" aria-modal="true" aria-labelledby="infoTitle">
   <div class="info-card">
@@ -1595,8 +1595,7 @@ function cubeText(v){
 }
 function fireRateText(s){
   if(!s || LANG !== "en") return s;
-  return s.replace("預熱後最高 ", "Up to ").replace("約 ", "~")
-    .replace("（比一般步槍慢）", " (slower than a standard AR)")
+  return s.replace("約 ", "~")
     .replace("（雙持）", " (dual-wield)")
     .replace(/（(\d+) 顆彈丸）/, " ($1 pellets)")
     .replace(" 發／秒", " shots/s");
@@ -2693,9 +2692,9 @@ function weaponNameHtml(ch, enName){
   return esc(enName);
 }
 var FIRE_RATE = {"步槍":"12 發／秒","衝鋒槍":"24 發／秒",
-  "霰彈槍":"1.5 發／秒（10 顆彈丸）","機槍":"預熱後最高 70 發／秒"};
+  "霰彈槍":"1.5 發／秒（10 顆彈丸）","機槍":"70 發／秒"};
 var FIRE_RATE_EX = {"吉兒":"2.5 發／秒","紅蓮：弒神":"1.5 發／秒",
-  "紅蓮":"約 8 發／秒（比一般步槍慢）","坎西：逃生女王":"20 發／秒（雙持）",
+  "紅蓮":"約 8 發／秒","坎西：逃生女王":"20 發／秒（雙持）",
   "坎西":"24 發／秒（雙持）","K":"24 發／秒（雙持）","克拉烏":"24 發／秒（雙持）",
   "索林":"24 發／秒（雙持）","茨瓦伊":"1.5 發／秒（雙持）"};
 /* 雙持武器：技能表傷害為單邊數值，每發實際打 2 段 */
