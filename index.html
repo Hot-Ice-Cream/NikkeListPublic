@@ -1382,7 +1382,7 @@ body.no-data .controls,body.no-data .listbar,body.no-data #grid{display:none}
  </section>
 </div>
 
-<div class="version-badge" aria-label="網站版本">v2026.12.27-17</div>
+<div class="version-badge" aria-label="網站版本">v2026.12.27-18</div>
 
 <div class="info-modal" id="infoModal" hidden role="dialog" aria-modal="true" aria-labelledby="infoTitle">
   <div class="info-card">
@@ -5949,31 +5949,81 @@ function addTeamGroup(rawName){
    TSV 只有 A 用途、B 名稱兩欄：表頭一列、每組五列（用途只寫第一列）、
    組間空一列。玩家表上 C–U 若有公式，貼 A:B 不會動到公式；
    網站讀取也只看 A/B，備註欄不會被覆蓋。 */
-var TEAM_PRESET = ["推圖暫用",
+/* 預設組別照網站分類順序：一般推圖→主線 BOSS 五代碼→異常個體攔截戰
+   五 Boss→企業塔四→競技場（新人＋特殊 1/2/3），再接單人突襲
+   五代碼各五隊共 25 組；「其他」不給預設列，用新增組自己加。 */
+var TEAM_PRESET = ["一般推圖",
   "主線燃燒","主線水冷","主線風壓","主線電擊","主線鐵甲",
   "異攔鏡像容器","異攔茵狄維利亞","異攔過激派","異攔死神","異攔克拉肯",
   "極樂淨土推塔","米西利斯推塔","泰特拉推塔","朝聖者推塔",
   "新人競技場","特殊競技場1","特殊競技場2","特殊競技場3"];
+function emptyPresetTeam(purpose){
+  return {purpose:purpose, members:[0,1,2,3,4].map(function(){
+    return {name:"", note:""}; })};
+}
 function presetTeams(){
-  var teams = TEAM_PRESET.map(function(p){
-    return {purpose:p, members:[0,1,2,3,4].map(function(){
-      return {name:"", note:""}; })};
-  });
+  var teams = TEAM_PRESET.map(emptyPresetTeam);
   SOLO_CODES.forEach(function(code){
     for(var no=1; no<=5; no++)
-      teams.push({purpose:"單人突襲"+code+no,
-        members:[0,1,2,3,4].map(function(){ return {name:"", note:""}; })});
+      teams.push(emptyPresetTeam("單人突襲"+code+no));
   });
   return teams;
 }
-/* 目前要複製的整份陣容：表上還沒有陣容（或全空）就給預設組別空成員；
-   有資料就照分類順序輸出全部組別（含單人突襲 25 隊空位與新組） */
+/* 表上已有的組算不算這個預設組別的欄位（寫法不同也認：推圖暫用＝
+   一般推圖、主線 BOSS 燃燒＝主線燃燒、異攔死神＝異常…死神等），
+   算的話複製文字用表上那組、不再補一組空的重複欄。 */
+function presetSlotFilled(preset, purpose){
+  var p = String(purpose || "").trim();
+  if(p === preset) return true;
+  if(preset === "一般推圖") return teamCatOf(p) === "general";
+  if(preset.indexOf("主線") === 0)
+    return teamCatOf(p) === "boss" && p.indexOf(preset.slice(2)) >= 0;
+  if(preset.indexOf("異攔") === 0)
+    return teamCatOf(p) === "anomaly" && p.indexOf(preset.slice(2)) >= 0;
+  if(/推塔$/.test(preset))
+    return teamCatOf(p) === "tower" &&
+      p.indexOf(preset.replace(/推塔$/, "")) >= 0;
+  if(preset === "新人競技場") return /新人/.test(p) && teamCatOf(p) === "arena";
+  var m = /^特殊競技場([1-3])$/.exec(preset);
+  if(m) return new RegExp("^特殊競技場\\s*[" + m[1] + "１２３".charAt(+m[1]-1) + "]\\s*$").test(p);
+  return false;
+}
+/* 目前要複製的整份陣容：永遠含全部預設組別。表上還沒有陣容就給
+   預設空成員；表上已有資料（哪怕只有單人突襲）也把缺的預設組別
+   補成空欄一起輸出，照分類順序排（預設組別在前、自訂組接在同
+   分類後面、「其他」最後），含單人突襲 25 隊與新組。
+   注意 renderTeams 會先 ensureSoloTeams 把 25 組單突空位塞進
+   state.teams，所以不能用「state.teams 非空」判斷表上已有陣容。 */
 function teamsForCopy(){
-  if(!state.teams || !state.teams.length) return presetTeams();
+  if(!state.teams) return presetTeams();
   ensureSoloTeams();
+  var pool = state.teams.slice(), used = [], result = [];
+  function take(match){
+    for(var i=0;i<pool.length;i++){
+      if(used[i] || !match(pool[i])) continue;
+      used[i] = true;
+      return pool[i];
+    }
+    return null;
+  }
+  TEAM_PRESET.forEach(function(preset){
+    result.push(take(function(t){
+      return presetSlotFilled(preset, t.purpose);
+    }) || emptyPresetTeam(preset));
+  });
+  SOLO_CODES.forEach(function(code){
+    for(var no=1; no<=5; no++){
+      var found = take(function(t){
+        var info = soloTeamInfo(t.purpose);
+        return info && info.code === code && info.no === no;
+      });
+      result.push(found || emptyPresetTeam("單人突襲"+code+no));
+    }
+  });
+  pool.forEach(function(t,i){ if(!used[i]) result.push(t); });
   var order = {};
   TEAM_CATS.forEach(function(c,i){ order[c.key] = i; });
-  return state.teams.slice().sort(function(a,b){
+  return result.sort(function(a,b){
     return order[teamCatOf(a.purpose)] - order[teamCatOf(b.purpose)];
   });
 }
