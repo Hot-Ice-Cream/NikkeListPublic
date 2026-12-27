@@ -1017,7 +1017,25 @@ html[lang="en"] .card-skill .lb{width:36px}
 .team-add label.team-add-code{flex:0 1 170px}
 .team-btn.danger{color:var(--bad)}
 .team-btn.danger:hover{border-color:var(--bad)}
-.team-remove-q{font-weight:900;color:var(--bad);font-size:13.5px}
+.team-btn.danger-solid{background:var(--bad);color:#fff;border-color:var(--bad)}
+@media (prefers-color-scheme:dark){.team-btn.danger-solid{color:#2a1210}}
+/* 移除組別確認彈窗：z-index 高於一般彈窗（60），不被選角／複製彈窗吃掉 */
+.confirm-modal{z-index:70}
+.confirm-card{width:min(440px,100%)}
+.confirm-body p{margin:0;line-height:1.8;font-size:15px}
+.confirm-row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:20px}
+.confirm-row .team-btn{min-height:44px;padding:8px 20px}
+/* 全空隊伍：一個整寬大欄位中央大 +，點下去進編輯多選選角 */
+.team-empty-wide{grid-column:1/-1;border:1.5px dashed var(--line);border-radius:12px;
+  background:var(--panel2);color:var(--muted);cursor:pointer;font:inherit;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  padding:26px 12px 22px;min-height:168px}
+.team-empty-wide:hover{border-color:var(--accent);color:var(--ink)}
+.team-empty-wide:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.team-empty-wide .tm-empty-plus{font-size:64px}
+.team-empty-wide-label{font-size:13.5px;font-weight:800}
+@media (max-width:560px){.team-empty-wide{min-height:132px;padding:18px 10px 16px}
+  .team-empty-wide .tm-empty-plus{font-size:52px}}
 .team-notice{background:var(--panel);border:1px solid var(--line);border-radius:12px;
   padding:10px 12px;margin:0 0 12px;font-size:13.5px;line-height:1.7}
 .team-add .team-btn{min-height:44px}
@@ -1299,6 +1317,17 @@ button.team-member:focus-visible,.team-member.editable:focus-visible{outline:3px
 .pagenav button{transition:background .22s ease,color .22s ease}
 .team-copy-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .team-copy-bar .team-copy-hint{flex:1 1 260px;color:var(--muted);font-size:13px;line-height:1.65;margin:0}
+.team-copy-bar .team-btn{min-height:44px}
+@media (max-width:560px){.team-copy-bar .team-btn{flex:1 1 140px}}
+/* 一鍵複製全部成功提示：底部置中浮層，不擋操作、幾秒後自己消失 */
+.copy-toast{position:fixed;left:50%;z-index:300;max-width:min(560px,calc(100vw - 28px));
+  bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 18px);
+  transform:translate(-50%,16px);opacity:0;pointer-events:none;
+  background:#17191c;color:#f2f3f5;border:1.5px solid var(--accent);border-radius:12px;
+  padding:11px 16px;font-size:13.5px;font-weight:700;line-height:1.65;text-align:center;
+  box-shadow:0 12px 32px rgba(0,0,0,.45);transition:opacity .22s ease,transform .22s ease}
+.copy-toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.copy-toast{transition:none}}
 @media (prefers-reduced-motion:reduce){.page-enter{animation:none}.pagenav button{transition:none}}
 
 /* 範本版：貼自己的試算表連結 */
@@ -1324,6 +1353,7 @@ button.team-member:focus-visible,.team-member.editable:focus-visible{outline:3px
 .setup.linked{padding:14px 18px}
 .setup.linked h1{font-size:18px;margin-bottom:2px}
 .setup.linked .setup-desc,.setup.linked .setup-tabs{display:none}
+.setup.bookmark .setup-tabs{display:none}
 body.no-data .controls,body.no-data .listbar,body.no-data #grid{display:none}
 @media (max-width:560px){.setup{padding:16px}.setup h1{font-size:21px}
   .setup form button{flex:1 1 auto}}
@@ -1344,7 +1374,7 @@ body.no-data .controls,body.no-data .listbar,body.no-data #grid{display:none}
   <section class="setup" id="setupPanel" aria-labelledby="setupTitle">
     <h1 id="setupTitle">貼上你的試算表連結，變成你的圖鑑</h1>
     <div class="setup-desc">
-      <p id="setupDesc">這是空資料範本版，支援兩種格式，擇一即可：①單頁版——書籤抓完先清空試算表「資料」分頁，再把一包貼到 A1（表頭 24 欄），評價／爆裂／代碼／武器／類型／企業等由網站內建目錄補齊；②分頁版——同格式的「角色清單／已取得／未取得／詞條」分頁。隊伍另外讀「陣容」分頁（A 分類、B 名稱、C 角色；舊格式 A 用途、B 名稱也能讀），兩種格式都一樣。把分享權限設為「知道連結的任何人可檢視」，再把連結貼在下面。兩種格式都在時以單頁版為準；想改用分頁版，請清空「資料」分頁再重新抓取。</p>
+      <p id="setupDesc">這是空資料範本版，支援兩種格式，擇一即可：①書籤一鍵傳入——在 BlaBlaLink 按書籤「傳到網站看」，資料直接進網站、不用貼表（隊伍仍讀試算表「陣容」分頁）；或書籤抓完先清空試算表「資料」分頁，再把一包貼到 A1（表頭 24 欄）走單頁版，評價／爆裂／代碼／武器／類型／企業等由網站內建目錄補齊；②分頁版——同格式的「角色清單／已取得／未取得／詞條」分頁。隊伍另外讀「陣容」分頁（A 分類、B 名稱、C 角色；舊格式 A 用途、B 名稱也能讀），兩種格式都一樣。把分享權限設為「知道連結的任何人可檢視」，再把連結貼在下面。兩種格式都在時以單頁版為準；想改用分頁版，請清空「資料」分頁再重新抓取。</p>
       <div class="setup-tabs" id="setupTabs" aria-label="需要的分頁"><span>資料（單頁版）</span><span>角色清單</span><span>已取得</span><span>未取得</span><span>詞條</span><span>陣容（隊伍）</span></div>
     </div>
     <form id="setupForm">
@@ -1352,6 +1382,7 @@ body.no-data .controls,body.no-data .listbar,body.no-data #grid{display:none}
         placeholder="https://docs.google.com/spreadsheets/d/…" aria-label="Google 試算表連結">
       <button type="submit" class="setup-load" id="sheetLoadBtn">載入我的資料</button>
       <button type="button" class="setup-clear" id="sheetClearBtn" hidden>清除連結</button>
+      <button type="button" class="setup-clear" id="bookmarkClearBtn" hidden>清除書籤傳入資料</button>
     </form>
     <p class="setup-error" id="setupError" role="alert"></p>
     <p class="setup-note" id="setupNote">連結會記在這個網址裡，收藏或分享網址就會帶著你的資料；按「清除連結」可回到空資料。</p>
@@ -1377,21 +1408,23 @@ body.no-data .controls,body.no-data .listbar,body.no-data #grid{display:none}
   </div>
   <main class="grid" id="grid" aria-live="polite"></main>
   <footer id="footerText">
-    圖鑑推薦、練度與戰力來自你連結的試算表（單頁版「資料」分頁，或分頁版角色清單／已取得／未取得／詞條分頁；單頁版的評價／爆裂／代碼／武器／類型／企業等由網站內建目錄補齊，兩種格式都在時以單頁版為準）；開啟頁面時會抓該表的最新資料。
+    圖鑑推薦、練度與戰力來自書籤一鍵傳入（單頁版，存在這台裝置的瀏覽器裡），或你連結的試算表（單頁版「資料」分頁，或分頁版角色清單／已取得／未取得／詞條分頁；單頁版的評價／爆裂／代碼／武器／類型／企業等由網站內建目錄補齊，兩種格式都在時以單頁版為準）；連結試算表時開啟頁面會抓該表的最新資料，隊伍讀「陣容」分頁。
     技能說明以技能等級 10 為準，來源 ArenaDoro 中文圖鑑（與遊戲內說明一致）；武器數值與爆裂冷卻來自國際版 Fandom 技能表（與 BlaBlaLink 原生表核對），武器中文名為台服／陸版官方公告的官方譯名（查不到的保留英文原名）。角色卡片圖片（含目前穿著的造型圖）來自<a href="https://nikke-goddess-of-victory-international.fandom.com/wiki/Home" target="_blank" rel="noopener">國際版 Fandom 圖鑑</a>，點詳情角色圖後下半 UI 下滑退場、立繪框在版面內展開顯示全身／動態立繪，來自 Shifty Pad（BlaBlaLink）遊戲資源（載入失敗時以 Fandom 全身圖備援），立繪框下方可切換造型預覽、點立繪播放互動動畫（雙型態角色點一下播變身動畫切換型態、再點一下切回）、左上箭頭返回詳情；部隊 logo 為遊戲 Squad Info 圖，經<a href="https://www.reddit.com/r/NIKKEGoddessofVictory/comments/1w6twzq/nikke_squad_logos/" target="_blank" rel="noopener">Reddit 整理相簿</a>裁切去背；聯動部隊暫無圖、維持純文字。詳情頁上方分類標籤皆可點選看說明，部隊介紹文為官方繁中（BlaBlaLink 原生表）。
   </footer>
  </div>
  <section class="teams" id="teamsPage" hidden aria-label="隊伍">
   <div class="team-settings-bar team-copy-bar">
-    <p class="team-copy-hint" id="teamCopyHint">隊伍存在你試算表的「陣容」分頁（A 分類、B 名稱、C 角色，一組 5 列）。還沒有這個分頁的話，按右邊複製預設陣容模板，在你的表新增「陣容」分頁、貼到 A1，再按上方「重新抓取」。</p>
-    <button type="button" class="team-btn primary" id="tsOpen">複製預設陣容模板</button>
+    <p class="team-copy-hint" id="teamCopyHint">隊伍存在你試算表的「陣容」分頁（A 分類、B 名稱、C 角色，一組 5 列）。按「一鍵複製全部」直接複製目前全部陣容，貼回「陣容」分頁 A1 同步；編輯／新增／移除儲存後也會自動一鍵複製。還沒有這個分頁的話，按「複製預設陣容模板」，在你的表新增「陣容」分頁、貼到 A1，再按上方「重新抓取」。</p>
+    <button type="button" class="team-btn primary" id="tsCopyAll">一鍵複製全部</button>
+    <button type="button" class="team-btn" id="tsOpen">複製預設陣容模板</button>
   </div>
   <div class="team-cat-row"><label class="team-cat-field"><span id="teamCatLabel">隊伍分類</span><select id="teamCatSelect" aria-label="隊伍分類"></select></label></div>
   <div id="teamsBody" aria-live="polite"></div>
  </section>
 </div>
 
-<div class="version-badge" aria-label="網站版本">v2026.12.27-19</div>
+<div class="version-badge" aria-label="網站版本">v2026.12.27-21</div>
+<div class="copy-toast" id="copyToast" role="status" aria-live="polite"></div>
 
 <div class="info-modal" id="infoModal" hidden role="dialog" aria-modal="true" aria-labelledby="infoTitle">
   <div class="info-card">
@@ -1424,8 +1457,21 @@ body.no-data .controls,body.no-data .listbar,body.no-data #grid{display:none}
     <div class="info-body ts-body">
       <p id="tsHelp"></p>
       <textarea id="tsText" readonly spellcheck="false" aria-label="陣容文字"></textarea>
-      <div class="ts-row"><button type="button" class="team-btn primary" id="tsCopy">複製整份陣容</button>
+      <div class="ts-row"><button type="button" class="team-btn primary" id="tsCopy">一鍵複製全部</button>
       <span class="team-msg" id="tsMsg" aria-live="polite"></span></div>
+    </div>
+  </div>
+</div>
+
+<div class="info-modal confirm-modal" id="removeModal" hidden role="alertdialog" aria-modal="true" aria-labelledby="removeTitle" aria-describedby="removeDesc">
+  <div class="info-card confirm-card">
+    <div class="info-head"><span class="dia" aria-hidden="true">◆</span><span class="info-title" id="removeTitle">移除組別</span><button type="button" class="info-close" id="removeClose" aria-label="取消移除">✕</button></div>
+    <div class="info-body confirm-body">
+      <p id="removeDesc"></p>
+      <div class="confirm-row">
+        <button type="button" class="team-btn" id="removeCancel">取消</button>
+        <button type="button" class="team-btn danger-solid" id="removeConfirm">確定移除</button>
+      </div>
     </div>
   </div>
 </div>
@@ -2027,8 +2073,13 @@ var infoKind = null;      /* 說明彈窗目前種類，切語言時重繪 */
 var lbCurrent = null;     /* 全身模式目前 {ch, opt}，切語言時更新標題列 */
 var lbStatusPair = ["", ""]; /* 全身模式狀態文字 [中, 英] */
 var syncState = { kind: "snap", zh: "尚未連結試算表", en: "No sheet linked yet" };
+var dataSource = null; /* 目前圖鑑資料來源：sheet 試算表／bookmark 書籤傳入／null 空範本 */
+var bookmarkSavedAt = 0; /* 書籤傳入時間（ms），狀態列顯示用 */
+var bookmarkSheetId = ""; /* 書籤模式下陣容讀的那張表（不寫進網址） */
+var gsbReceivedAt = 0; /* 本次開啟收到書籤傳入的時間，擋初始化抓取覆蓋 */
+var removeTarget = null; /* 移除確認彈窗目前的組別 */
 var FOOTER_ZH = null;
-var FOOTER_EN = "Tier recommendations, investment and CP come from the sheet you link (single-tab \u201C資料\u201D tab, or the multi-tab catalog / Owned / Not Owned / Lines tabs; in single-tab mode tier / Burst / code / weapon / class / manufacturer come from the built-in catalog, and single-tab wins when both formats are present); the page fetches that sheet\u2019s latest data on open. " +
+var FOOTER_EN = "Tier recommendations, investment and CP come from the bookmark one-tap transfer (single-tab, stored in this browser), or from the sheet you link (single-tab \u201C資料\u201D tab, or the multi-tab catalog / Owned / Not Owned / Lines tabs; in single-tab mode tier / Burst / code / weapon / class / manufacturer come from the built-in catalog, and single-tab wins when both formats are present); with a sheet linked, the page fetches its latest data on open, and teams come from the \u201C陣容\u201D tab. " +
   "Skill descriptions are at skill level 10, from the ArenaDoro Chinese guide (matching in-game text; kept in Chinese in English mode); weapon stats and Burst cooldowns come from the international Fandom skill tables (cross-checked with BlaBlaLink); Chinese weapon names are the official TW announcement names (English kept where no official Chinese name was found). Character card images (including the currently worn costume) come from the <a href=\"https://nikke-goddess-of-victory-international.fandom.com/wiki/Home\" target=\"_blank\" rel=\"noopener\">international Fandom wiki</a>. Tapping the portrait on the detail page slides the lower UI away and expands the full-body / animated standee in place, using Shifty Pad (BlaBlaLink) game assets (Fandom full-body art as fallback); below the standee you can switch costume previews, tap the standee to play its interaction animation (dual-form characters transform on tap and switch back on the next tap), and use the top-left arrow to return. Squad logos are in-game Squad Info art, cropped and de-backgrounded from a <a href=\"https://www.reddit.com/r/NIKKEGoddessofVictory/comments/1w6twzq/nikke_squad_logos/\" target=\"_blank\" rel=\"noopener\">Reddit album</a>; collab squads have no logo yet and stay text-only. The category tags at the top of the detail page are tappable for explanations; squad descriptions are the official Traditional Chinese text (BlaBlaLink), translated here in English mode.";
 function costumeOptName(o){
   if(o.fav) return L("珍藏品桌布", "Favorite Item Wallpaper");
@@ -2085,6 +2136,8 @@ function applyStaticLang(){
     L("切換造型預覽", "Switch costume preview"));
   renderSetup(false);
   renderSyncText();
+  if(removeTarget && !document.getElementById("removeModal").hidden)
+    openRemoveConfirm(removeTarget);
 }
 function renderSyncText(){
   document.getElementById("syncDot").className = "dot" + (syncState.kind ? " " + syncState.kind : "");
@@ -2092,7 +2145,8 @@ function renderSyncText(){
   var btn = document.getElementById("refreshBtn");
   btn.disabled = !syncState.kind;
   btn.textContent = !syncState.kind ? L("抓取中…", "Fetching…")
-    : SHEET_ID ? L("重新抓取", "Refresh") : L("連結試算表", "Link sheet");
+    : (SHEET_ID || bookmarkSheetId) ? L("重新抓取", "Refresh")
+    : L("連結試算表", "Link sheet");
 }
 function setLang(lang, push){
   if(lang === LANG) { applyStaticLang(); return; }
@@ -3846,6 +3900,7 @@ window.addEventListener("popstate", function(){
 });
 document.addEventListener("keydown", function(e){
   if(e.key==="Escape"){
+    if(!document.getElementById("removeModal").hidden) return; /* 交給移除確認彈窗那邊關 */
     if(!document.getElementById("infoModal").hidden) closeInfo();
     else if(!document.getElementById("lightbox").hidden) closeLightbox();
     else if(state.current) closeDetail();
@@ -4871,7 +4926,8 @@ function markLoadedImages(){
     if(img.complete && img.naturalWidth > 0) img.classList.add("loaded");
   });
 }
-function applyData(data){
+function applyData(data, source){
+  dataSource = source || null;
   state.sheetMode = (data && data.mode) || null;
   state.chars = buildChars(data);
   document.body.classList.toggle("no-data", !state.chars.length);
@@ -4914,31 +4970,51 @@ function renderSetup(setInput){
   var panel = document.getElementById("setupPanel");
   if(!panel) return;
   var linked = !!SHEET_ID;
+  var bookmark = dataSource === "bookmark";
   panel.classList.toggle("linked", linked);
+  panel.classList.toggle("bookmark", bookmark && !linked);
   document.getElementById("setupTitle").textContent = linked
     ? L("已連結你的試算表", "Your sheet is linked")
+    : bookmark
+    ? L("書籤傳入資料已載入", "Bookmark data loaded")
     : L("貼上你的試算表連結，變成你的圖鑑", "Paste your sheet link to make this your catalog");
-  document.getElementById("setupDesc").textContent = L(
-    "這是空資料範本版，支援兩種格式，擇一即可：①單頁版——書籤抓完先清空試算表「資料」分頁，再把一包貼到 A1（表頭 24 欄），評價／爆裂／代碼／武器／類型／企業等由網站內建目錄補齊；②分頁版——同格式的「角色清單／已取得／未取得／詞條」分頁。隊伍另外讀「陣容」分頁（A 分類、B 名稱、C 角色；舊格式 A 用途、B 名稱也能讀），兩種格式都一樣。把分享權限設為「知道連結的任何人可檢視」，再把連結貼在下面。兩種格式都在時以單頁版為準；想改用分頁版，請清空「資料」分頁再重新抓取。",
-    "This template starts empty and accepts either format: (1) Single-tab — after running the bookmarklet, clear the \u201C資料\u201D tab first, then paste the whole pack at A1 (24-column header); tier / Burst / code / weapon / class / manufacturer are filled in from the built-in catalog. (2) Multi-tab — 角色清單 / 已取得 / 未取得 / 詞條 tabs in the same format as before. Teams are read from the 陣容 tab in both formats (A category / B name / C characters; the old A purpose / B name format still works). Set sharing to \u201Canyone with the link can view\u201D and paste the link below. When both formats are present, single-tab wins; to use multi-tab instead, clear the \u201C資料\u201D tab and refresh.");
+  document.getElementById("setupDesc").textContent = (bookmark && !linked) ? L(
+    "圖鑑資料是書籤一鍵傳入的（單頁版），存在這台裝置的瀏覽器裡，下次開啟還在，不會上傳任何伺服器；按「清除書籤傳入資料」可移除。隊伍讀試算表「陣容」分頁：把你的表連結貼在下面（分享權限「知道連結的任何人可檢視」），陣容就會同步進來，圖鑑仍以書籤傳入為準；之後按上方「重新抓取」只更新陣容。想改用試算表圖鑑，先清除書籤傳入資料再貼連結。",
+    "Catalog data came from the bookmark one-tap transfer (single-tab) and is stored in this browser — it stays for your next visit and is never uploaded; use \u201CClear bookmark data\u201D to remove it. Teams come from the \u201C陣容\u201D tab of your sheet: paste your sheet link below (sharing set to \u201Canyone with the link can view\u201D) to sync teams in while the catalog stays on bookmark data; Refresh above then updates teams only. To switch the catalog back to a sheet, clear the bookmark data first, then paste the link.")
+  : L(
+    "這是空資料範本版，支援兩種格式，擇一即可：①書籤一鍵傳入——在 BlaBlaLink 按書籤「傳到網站看」，資料直接進網站、不用貼表（隊伍仍讀試算表「陣容」分頁）；或書籤抓完先清空試算表「資料」分頁，再把一包貼到 A1（表頭 24 欄）走單頁版，評價／爆裂／代碼／武器／類型／企業等由網站內建目錄補齊；②分頁版——同格式的「角色清單／已取得／未取得／詞條」分頁。隊伍另外讀「陣容」分頁（A 分類、B 名稱、C 角色；舊格式 A 用途、B 名稱也能讀），兩種格式都一樣。把分享權限設為「知道連結的任何人可檢視」，再把連結貼在下面。兩種格式都在時以單頁版為準；想改用分頁版，請清空「資料」分頁再重新抓取。",
+    "This template starts empty and accepts either format: (1) Bookmark one-tap transfer — tap \u201CSend to site\u201D in the bookmarklet on BlaBlaLink and the data lands here directly, no pasting (teams still come from the \u201C陣容\u201D tab); or clear the \u201C資料\u201D tab first and paste the whole pack at A1 for single-tab mode (24-column header); tier / Burst / code / weapon / class / manufacturer are filled in from the built-in catalog. (2) Multi-tab — 角色清單 / 已取得 / 未取得 / 詞條 tabs in the same format as before. Teams are read from the 陣容 tab in both formats (A category / B name / C characters; the old A purpose / B name format still works). Set sharing to \u201Canyone with the link can view\u201D and paste the link below. When both formats are present, single-tab wins; to use multi-tab instead, clear the \u201C資料\u201D tab and refresh.");
   document.getElementById("setupTabs").setAttribute("aria-label", L("需要的分頁", "Required tabs"));
   var input = document.getElementById("sheetInput");
   input.placeholder = "https://docs.google.com/spreadsheets/d/\u2026";
   input.setAttribute("aria-label", L("Google 試算表連結", "Google Sheet link"));
-  if(setInput) input.value = linked ? sheetUrl(SHEET_ID) : "";
+  if(setInput) input.value = linked ? sheetUrl(SHEET_ID)
+    : bookmarkSheetId ? sheetUrl(bookmarkSheetId) : "";
   document.getElementById("sheetLoadBtn").textContent = linked
     ? L("換一張表／重新載入", "Switch sheet / Reload") : L("載入我的資料", "Load my data");
   var clearBtn = document.getElementById("sheetClearBtn");
   clearBtn.hidden = !linked;
   clearBtn.textContent = L("清除連結", "Clear link");
-  var modeNote = state.sheetMode === "single"
+  var bmClearBtn = document.getElementById("bookmarkClearBtn");
+  bmClearBtn.hidden = !bookmarkCacheExists;
+  bmClearBtn.textContent = L("清除書籤傳入資料", "Clear bookmark data");
+  var modeNote = bookmark ? ""
+    : state.sheetMode === "single"
     ? L("目前讀的是單頁版（「資料」分頁）；兩種格式都在時以單頁版為準，想改用分頁版請清空「資料」分頁再重新抓取。更新單頁版資料時，先清空「資料」分頁再貼 A1。",
         "Currently reading single-tab (the \u201C資料\u201D tab); single-tab wins when both formats are present — clear the \u201C資料\u201D tab and refresh to use multi-tab instead. To update single-tab data, clear the \u201C資料\u201D tab first, then paste at A1.")
     : state.sheetMode === "multi"
     ? L("目前讀的是分頁版；若之後改用單頁版，先清空「資料」分頁再把一包貼到 A1，兩種格式都在時會以單頁版為準。",
         "Currently reading multi-tab; to switch to single-tab later, clear the \u201C資料\u201D tab first, then paste the pack at A1 — single-tab wins when both formats are present.")
     : "";
-  document.getElementById("setupNote").textContent = linked
+  document.getElementById("setupNote").textContent = (bookmark && !linked)
+    ? L("書籤傳入資料存在這台裝置的瀏覽器（localStorage），下次開啟還在；按「清除書籤傳入資料」移除。",
+        "Bookmark data is stored in this browser (localStorage) and stays for your next visit; use \u201CClear bookmark data\u201D to remove it.")
+      + (bookmarkSheetId
+        ? L("陣容已連結試算表，按上方「重新抓取」更新陣容。",
+            " Teams are linked to your sheet — Refresh above updates them.")
+        : L("還沒連結陣容用的試算表，隊伍先顯示上次的陣容。",
+            " No sheet linked for teams yet — showing the last known teams."))
+    : linked
     ? L("這個網址已記住你的試算表，收藏或分享網址就會帶著你的資料；按「清除連結」可回到空資料。",
         "This URL remembers your sheet \u2014 bookmark or share it to keep your data. Use \u201CClear link\u201D to return to the empty template.") + modeNote
     : L("連結會記在這個網址裡，收藏或分享網址就會帶著你的資料；按「清除連結」可回到空資料。",
@@ -4991,7 +5067,141 @@ function saveSheetCache(data, teamRows){
       {sheetId:SHEET_ID, savedAt:Date.now(), data:data, teams:teamRows || null}));
   }catch(e){}
 }
+/* 書籤傳入快取：跟試算表快取分開存（不綁 sheetId，裸網址開啟也要在），
+   含當下陣容快照與陣容來源表，下次開啟圖鑑＋隊伍一起回來 */
+var BOOKMARK_CACHE_KEY = "nikkeTemplateBookmarkCacheV1";
+var bookmarkCacheExists = false;
+function knownSheetId(){
+  if(SHEET_ID) return SHEET_ID;
+  if(bookmarkSheetId) return bookmarkSheetId;
+  try{
+    var raw = localStorage.getItem(SHEET_CACHE_KEY);
+    var saved = raw && JSON.parse(raw);
+    return (saved && saved.sheetId) || "";
+  }catch(e){ return ""; }
+}
+function readBookmarkCache(){
+  try{
+    var raw = localStorage.getItem(BOOKMARK_CACHE_KEY);
+    if(!raw){ bookmarkCacheExists = false; return null; }
+    var saved = JSON.parse(raw);
+    if(!saved || !isValidSheetData(saved.data) || saved.data.mode !== "single"){
+      bookmarkCacheExists = false; return null;
+    }
+    bookmarkCacheExists = true;
+    /* 目錄換成目前內建目錄（保留目錄外 SR/R 本體列），同試算表快取作法 */
+    var inBuiltin = {};
+    BUILTIN_CATALOG.forEach(function(r){ inBuiltin[cell(r,0)] = true; });
+    var extras = saved.data.catalog.filter(function(r){
+      var n = cell(r,0); return n && !inBuiltin[n]; });
+    saved.data.catalog = BUILTIN_CATALOG.concat(extras);
+    return saved;
+  }catch(e){ bookmarkCacheExists = false; return null; }
+}
+function saveBookmarkCache(){
+  try{
+    if(!lastSheetData || dataSource !== "bookmark") return;
+    localStorage.setItem(BOOKMARK_CACHE_KEY, JSON.stringify(
+      {savedAt:bookmarkSavedAt || Date.now(), sheetId:bookmarkSheetId || "",
+       data:lastSheetData, teams:lastTeamRows || null}));
+    bookmarkCacheExists = true;
+  }catch(e){}
+}
+function fmtSyncTime(ts){
+  var d = new Date(ts), now = new Date();
+  var hh = ("0"+d.getHours()).slice(-2), mm = ("0"+d.getMinutes()).slice(-2);
+  var sameDay = d.getFullYear()===now.getFullYear() &&
+    d.getMonth()===now.getMonth() && d.getDate()===now.getDate();
+  return (sameDay ? "" : (d.getMonth()+1)+"/"+d.getDate()+" ") + hh+":"+mm;
+}
+function setBookmarkSync(){
+  var t = fmtSyncTime(bookmarkSavedAt || Date.now());
+  setSync("live", "書籤傳入（單頁版）"+t,
+    "Bookmark transfer (single-tab) "+t);
+}
+/* 套用書籤資料：teamRows 給 null 就保留目前陣容，不清掉既有隊伍 */
+function applyBookmarkData(data, savedAt, teamRows, sheetId){
+  bookmarkSavedAt = savedAt || Date.now();
+  if(sheetId) bookmarkSheetId = sheetId;
+  lastSheetData = data;
+  if(teamRows){
+    lastTeamRows = teamRows;
+    state.teams = parseTeams(teamRows);
+    state.teamSheetStatus = teamSheetStatusOf(teamRows, state.teams);
+  }
+  showingCache = false;
+  applyData(data, "bookmark");
+  setBookmarkSync();
+}
+/* 書籤模式更新陣容：只抓「陣容」分頁；抓不到／空白不洗掉既有陣容 */
+function refreshBookmarkTeams(){
+  var id = SHEET_ID || bookmarkSheetId || knownSheetId();
+  if(!id) return Promise.resolve(false);
+  return fetchTeamSheet(id).then(function(rows){
+    var teams = parseTeams(rows);
+    if(teams == null || !teams.length) return false;
+    bookmarkSheetId = id;
+    state.teams = teams;
+    state.teamSheetStatus = "ok";
+    lastTeamRows = rows;
+    saveBookmarkCache();
+    renderTeams(); renderSetup(false);
+    return true;
+  }).catch(function(){ return false; });
+}
+/* 書籤模式貼表連結：只連結陣容來源，圖鑑維持書籤傳入 */
+function linkBookmarkSheet(id){
+  var loadBtn = document.getElementById("sheetLoadBtn");
+  loadBtn.disabled = true;
+  setSetupError("");
+  fetchTeamSheet(id).then(function(rows){
+    var teams = parseTeams(rows);
+    if(teams == null) throw new Error("no-team-tab");
+    bookmarkSheetId = id;
+    state.teams = teams;
+    state.teamSheetStatus = teamSheetStatusOf(rows, teams);
+    lastTeamRows = rows;
+    saveBookmarkCache();
+    renderTeams(); renderSetup(true); setBookmarkSync();
+    showCopyToast(
+      "陣容已從試算表同步（"+teams.length+" 組），圖鑑仍是書籤傳入資料。",
+      "Teams synced from your sheet ("+teams.length+" group(s)); the catalog stays on bookmark data.");
+  }).catch(function(){
+    setSetupError(
+      "抓不到這張表的「陣容」分頁。請確認連結正確、分享權限是「知道連結的任何人可檢視」，而且有名稱正好是「陣容」的分頁（A 分類、B 名稱、C 角色）。",
+      "Could not load the \u201C陣容\u201D tab of that sheet. Check the link, set sharing to \u201Canyone with the link can view\u201D, and make sure a tab named exactly 陣容 exists (A category / B name / C characters).");
+  }).then(function(){ loadBtn.disabled = false; });
+}
+function clearBookmarkData(){
+  try{ localStorage.removeItem(BOOKMARK_CACHE_KEY); }catch(e){}
+  bookmarkCacheExists = false;
+  var wasBookmark = dataSource === "bookmark";
+  bookmarkSavedAt = 0;
+  if(!wasBookmark){ renderSetup(false); return; }
+  bookmarkSheetId = "";
+  lastSheetData = null; lastTeamRows = null; showingCache = false;
+  state.teams = null; state.teamSheetStatus = "unknown";
+  state.teamEdit = null; state.teamMsg = {};
+  state.teamRemoveConfirm = null; state.teamRemoved = {};
+  state.teamNotice = null;
+  if(state.current) closeDetail();
+  applyData(FALLBACK);
+  renderSetup(true);
+  if(SHEET_ID) loadLive();
+  else setSync("snap", "尚未連結試算表", "No sheet linked yet");
+  showCopyToast("已清除書籤傳入資料。", "Bookmark data cleared.");
+}
 function applyCachedOrEmpty(){
+  if(!SHEET_ID){
+    var bm = readBookmarkCache();
+    if(bm){
+      applyBookmarkData(bm.data, bm.savedAt, bm.teams || null,
+        bm.sheetId || knownSheetId());
+      return;
+    }
+  }else{
+    readBookmarkCache(); /* 更新「清除書籤傳入資料」按鈕顯示 */
+  }
   var saved = readSheetCache();
   if(saved){
     lastSheetData = saved.data;
@@ -4999,13 +5209,14 @@ function applyCachedOrEmpty(){
     state.teams = parseTeams(saved.teams);
     state.teamSheetStatus = teamSheetStatusOf(saved.teams, state.teams);
     showingCache = true;
-    applyData(saved.data);
+    applyData(saved.data, "sheet");
   }else{
     applyData(FALLBACK);
   }
 }
 
 function clearSheet(){
+  var clearedId = SHEET_ID;
   SHEET_ID = "";
   try{ localStorage.removeItem(SHEET_CACHE_KEY); }catch(e){}
   showingCache = false; lastTeamRows = null; lastSheetData = null;
@@ -5020,19 +5231,30 @@ function clearSheet(){
   state.filters = {code:"全部",weapon:"全部",type:"全部",burst:"全部",maker:"全部",squad:"全部",owned:"全部"};
   document.getElementById("search").value = "";
   if(state.current) closeDetail();
-  applyData(FALLBACK);
-  renderSetup(true);
-  setSync("snap", "尚未連結試算表", "No sheet linked yet");
-  document.getElementById("sheetInput").focus();
+  var bm = readBookmarkCache();
+  if(bm){
+    /* 還有書籤傳入資料就回到那份，不回到空範本 */
+    applyBookmarkData(bm.data, bm.savedAt, bm.teams || null,
+      bm.sheetId && bm.sheetId !== clearedId ? bm.sheetId : "");
+    if(bm.sheetId === clearedId){ bookmarkSheetId = ""; saveBookmarkCache(); }
+    renderSetup(true);
+  }else{
+    applyData(FALLBACK);
+    renderSetup(true);
+    setSync("snap", "尚未連結試算表", "No sheet linked yet");
+    document.getElementById("sheetInput").focus();
+  }
 }
 function loadLive(candidateId){
   var targetId = candidateId || SHEET_ID;
   if(!targetId){
+    if(dataSource === "bookmark") return Promise.resolve();
     setSync("snap", "尚未連結試算表", "No sheet linked yet");
     renderSetup(false);
     if(state.page === "catalog") document.getElementById("sheetInput").focus();
     return Promise.resolve();
   }
+  var loadStartedAt = Date.now();
   var loadBtn = document.getElementById("sheetLoadBtn");
   loadBtn.disabled = true;
   setSetupError("");
@@ -5062,6 +5284,21 @@ function loadLive(candidateId){
   }).then(function(result){
     var data = result.data;
     if(!data) throw new Error("資料格式不符");
+    if(gsbReceivedAt > loadStartedAt){
+      /* 抓取途中書籤傳入了新資料：圖鑑以書籤為準，
+         只用這次抓到的陣容更新隊伍，不覆蓋圖鑑 */
+      var gsbTeams = parseTeams(result.teamRows);
+      if(gsbTeams != null && gsbTeams.length){
+        state.teams = gsbTeams;
+        state.teamSheetStatus = "ok";
+        lastTeamRows = result.teamRows;
+        bookmarkSheetId = targetId;
+        saveBookmarkCache();
+        renderTeams();
+      }
+      renderSetup(true);
+      return;
+    }
     if(targetId !== SHEET_ID){ /* 換一張表：上一張表的移除紀錄不帶過來 */
       state.teamRemoved = {}; state.teamRemoveConfirm = null;
       state.teamNotice = null;
@@ -5075,7 +5312,7 @@ function loadLive(candidateId){
     lastTeamRows = state.teams == null ? null : (result.teamRows || null);
     showingCache = false;
     saveSheetCache(data, lastTeamRows);
-    applyData(data);
+    applyData(data, "sheet");
     renderSetup(true);
     var route = parseRoute(location.hash);
     if(route.char && !state.current){
@@ -5088,6 +5325,7 @@ function loadLive(candidateId){
     setSync("live", "已同步試算表最新資料 "+hh+":"+mm+suffix[0],
       "Synced with sheet "+hh+":"+mm+suffix[1]);
   }).catch(function(){
+    if(gsbReceivedAt > loadStartedAt){ renderSetup(false); return; }
     setSetupError(
       "抓不到這張表。請確認連結正確、分享權限是「知道連結的任何人可檢視」，而且格式是其中一種：單頁版「資料」分頁表頭 24 欄（角色／戰力／突破／…／鞋子詞條3，先清空分頁再貼 A1），或分頁版「角色清單／已取得／未取得／詞條」同格式（隊伍另外讀「陣容」分頁，沒有也能先用圖鑑）。兩種都在時以單頁版為準，想用分頁版請清空「資料」分頁。",
       "Could not load that sheet. Check the link, set sharing to \u201Canyone with the link can view\u201D, and make sure it is one of the two formats: single-tab with the 24-column header on the \u201C資料\u201D tab (角色 / 戰力 / 突破 / \u2026 / 鞋子詞條3; clear the tab first, then paste at A1), or multi-tab with 角色清單 / 已取得 / 未取得 / 詞條 tabs. Single-tab wins when both are present; clear the \u201C資料\u201D tab to use multi-tab.");
@@ -5137,8 +5375,11 @@ document.addEventListener("error", function(e){
    組別。舊格式 A 用途、B 名稱仍可讀（向後相容）：分類由用途推斷、
    名稱由用途去掉分類前綴（主線燃燒→主線BOSS／燃燒、異攔鏡像容器→
    異常個體攔截戰／鏡像容器、單人突襲燃燒1→單人突襲／燃燒1）。
-   範本版存檔走複製貼上：編輯／新增／移除後跳出整份陣容 TSV（新格式），
-   玩家複製貼回自己表「陣容」分頁 A1 存檔，再重新抓取同步。
+   範本版存檔走複製貼上：隊伍頁「一鍵複製全部」直接把整份陣容 TSV
+   （新格式）複製到剪貼簿，編輯／新增／移除儲存後也自動一鍵複製，
+   玩家貼回自己表「陣容」分頁 A1 存檔，再重新抓取同步；剪貼簿被
+   瀏覽器擋下時才退回彈窗文字框手動複製。「複製預設陣容模板」保留
+   開彈窗給預設組別。
    每組內部帶 cat（分類 key）／name（B 名稱）／category（A 分類原文），
    purpose 是唯一鍵（cat|name，同名重複加 #2），編輯／訊息都用它對組。 */
 var TEAM_CATS = [
@@ -5158,8 +5399,8 @@ var TEAM_CATS = [
    hintZh:"「陣容」分頁加一組、A 分類寫「競技場」、B 名稱自訂（例如新人競技場、特殊競技場1）、C 角色五列就會出現在這裡，也可以用上方「新增組」直接加。",
    hintEn:"Add a group with 競技場 in column A, your team name in B (e.g. 新人競技場, 特殊競技場1) and five characters in C — or use Add group above."},
   {key:"solo", zh:"單人突襲", en:"Solo Raid", sheet:"單人突襲",
-   hintZh:"五種代碼各五隊（名稱燃燒1～5／水冷1～5／風壓1～5／電擊1～5／鐵甲1～5，共25隊），選代碼顯示該代碼的隊伍；空隊點「編輯隊伍」選角，也可以用上方「新增組」選代碼或自訂名稱再加一隊，儲存後複製文字貼回「陣容」分頁。",
-   hintEn:"Five teams per code (燃燒1–5 / 水冷1–5 / 風壓1–5 / 電擊1–5 / 鐵甲1–5, 25 teams in all). Pick a code to see its teams; edit an empty team, or use Add group above to add another by code or custom name, then copy the text back to the 陣容 tab."},
+   hintZh:"五種代碼各五隊（名稱燃燒1～5／水冷1～5／風壓1～5／電擊1～5／鐵甲1～5，共25隊），選代碼顯示該代碼的隊伍；空隊點「編輯隊伍」選角，也可以用上方「新增組」選代碼或自訂名稱再加一隊，儲存後會自動一鍵複製全部，貼回「陣容」分頁。",
+   hintEn:"Five teams per code (燃燒1–5 / 水冷1–5 / 風壓1–5 / 電擊1–5 / 鐵甲1–5, 25 teams in all). Pick a code to see its teams; edit an empty team, or use Add group above to add another by code or custom name — saving copies all teams in one tap, ready to paste back to the 陣容 tab."},
   {key:"other", zh:"其他", en:"Other", sheet:"其他",
    hintZh:"A 分類寫「其他」（或自訂分類名）的組會出現在這裡，也可以用上方「新增組」直接加一組。",
    hintEn:"Groups with 其他 (or a custom category) in column A land here. Use Add group above to create one."}
@@ -5224,7 +5465,7 @@ function teamFromOldPurpose(purpose, members){
 }
 /* 單人突襲：五代碼各五隊共25隊，名稱固定「代碼＋1~5」（自訂加的
    燃燒6 等也認，照代碼歸到同一區塊；全形數字、分隔符也認）。
-   試算表還沒有的隊伍先補空位顯示，編輯儲存後整份複製貼回「陣容」A1；
+   試算表還沒有的隊伍先補空位顯示，編輯儲存後一鍵複製全部貼回「陣容」A1；
    取消編輯不移除空位，在網站移除過的空位不再補回來。
    名稱不符合這格式的單突組照常顯示在代碼區塊下方。 */
 var SOLO_CODES = ["燃燒","水冷","風壓","電擊","鐵甲"];
@@ -5535,8 +5776,7 @@ function teamMemberHtml(team, slot, name, editing){
       '<span class="tm-pos">'+(slot+1)+'</span>' +
       '<span class="tm-empty-plus" aria-hidden="true">+</span></span>' +
       '<span class="tm-body">' + mqHtml("tm-name", name || L("空位","Empty")) +
-      (editing ? '<span class="tm-change">'+L("點按選角","Tap to pick")+'</span>'
-               : '<span class="tm-power">'+L("尚未填寫","Not set yet")+'</span>') +
+      '<span class="tm-change">'+L("點按選角","Tap to pick")+'</span>' +
       '</span>';
   }
   var cls = "team-member" + (ch && !ch.mine.owned ? " notowned" : "") + (ch ? "" : " tm-empty") +
@@ -5561,7 +5801,12 @@ function teamMemberHtml(team, slot, name, editing){
       '" aria-label="'+esc(dispName(ch)+(desc ? "（"+desc+"）" : "")+
         (!ch.mine.owned ? L("（未取得）"," (not owned)") : ""))+'">'+inner+'</button>';
   }
-  return '<div class="'+cls+'">'+inner+'</div>';
+  /* 非編輯的空位也可點：直接進這一組編輯並開選角（多空位照多選邏輯） */
+  return '<button type="button" class="'+cls+'" data-empty-slot="'+slot+
+    '" data-purpose="'+esc(team.purpose)+'" aria-label="'+
+    esc(L("編輯「"+team.name+"」位置 "+(slot+1)+"，點按選角",
+          "Edit \u201C"+team.name+"\u201D slot "+(slot+1)+", tap to pick"))+
+    '">'+inner+'</button>';
 }
 /* 名單裡未取得的人數（空位與查無此人不算）；含未取得的隊伍不能用，
    標題旁警告、卡上標未取得。編輯草稿也算，選到未取得立刻提示 */
@@ -5608,25 +5853,30 @@ function teamCardHtml(team, sub, opts){
       ? '<button type="button" class="team-btn primary" data-act="save" data-purpose="'+esc(team.purpose)+'">'+L("儲存","Save")+'</button>' +
         '<button type="button" class="team-btn" data-act="copy" data-purpose="'+esc(team.purpose)+'">'+L("複製名單","Copy list")+'</button>' +
         '<button type="button" class="team-btn" data-act="cancel" data-purpose="'+esc(team.purpose)+'">'+L("取消","Cancel")+'</button>'
-      : state.teamRemoveConfirm === team.purpose
-      ? '<span class="team-remove-q">'+L("確定移除「"+esc(team.name)+"」？","Remove \u201C"+esc(team.name)+"\u201D?")+'</span>' +
-        '<button type="button" class="team-btn danger" data-act="remove-confirm" data-purpose="'+esc(team.purpose)+'">'+L("確認移除","Confirm remove")+'</button>' +
-        '<button type="button" class="team-btn" data-act="remove-cancel" data-purpose="'+esc(team.purpose)+'">'+L("取消","Cancel")+'</button>'
       : '<button type="button" class="team-btn" data-act="edit" data-purpose="'+esc(team.purpose)+'">'+L("編輯隊伍","Edit team")+'</button>' +
         '<button type="button" class="team-btn danger" data-act="remove" data-purpose="'+esc(team.purpose)+'">'+L("移除組別","Remove group")+'</button>') +
     '</div>' +
-    '<div class="team-members">' +
-      names.map(function(n,i){ return teamMemberHtml(team,i,n,editing); }).join("") +
-    '</div>' +
+    (names.every(function(n){ return !n; })
+      /* 全空：一個整寬大欄位中央大 +，點下去進編輯多選選角 */
+      ? '<div class="team-members"><button type="button" class="team-empty-wide" data-empty-wide data-purpose="'+
+        esc(team.purpose)+'" aria-label="'+
+        esc(L("編輯「"+team.name+"」，點按選角填入五個空位",
+              "Edit \u201C"+team.name+"\u201D, tap to pick characters for the five empty slots"))+
+        '"><span class="tm-empty-plus" aria-hidden="true">+</span>'+
+        '<span class="team-empty-wide-label">'+L("空隊伍，點按選角","Empty team — tap to pick")+
+        '</span></button></div>'
+      : '<div class="team-members">' +
+        names.map(function(n,i){ return teamMemberHtml(team,i,n,editing); }).join("") +
+        '</div>') +
     (editing ? '<p class="team-msg">'+((team.soloPreset && team.isNew) ? L(
-      "這隊還沒存進「陣容」分頁：點空位會開彈窗依序點選 1~5 隻填入位置 1~5（編號不重排，取消的編號由下一隻補上），點已有角色換單隻、拖卡片互換、點右上角減號清空，選好按儲存，會跳出整份陣容文字，複製後貼回你試算表「陣容」分頁的 A1 就存好了（A 分類「"+esc(team.category || teamSheetCat(teamCatKey(team)))+"」、B 名稱「"+esc(team.name)+"」、C 角色五列）。按取消只是放棄這次編輯，這隊的位置會保留；不要這一隊的話按「移除組別」。",
-      "This team is not in the 陣容 tab yet: tap an empty slot to pick 1–5 characters in order in one dialog, filling slots 1–5 (numbers stay put; the next pick takes a cancelled number). Tap a filled card to change just that one, drag to swap, tap the minus to clear, then Save — the full team text pops up; copy it and paste it back at A1 of the 陣容 tab in your sheet to store it (A category / B name / C characters). Cancel only discards this edit; the team slot stays. Use Remove group if you do not want this team.")
+      "這隊還沒存進「陣容」分頁：點空位會開彈窗依序點選 1~5 隻填入位置 1~5（編號不重排，取消的編號由下一隻補上），點已有角色換單隻、拖卡片互換、點右上角減號清空，選好按儲存，會自動一鍵複製全部陣容，貼回你試算表「陣容」分頁的 A1 就存好了（A 分類「"+esc(team.category || teamSheetCat(teamCatKey(team)))+"」、B 名稱「"+esc(team.name)+"」、C 角色五列；剪貼簿被擋時才跳出文字框手動複製）。按取消只是放棄這次編輯，這隊的位置會保留；不要這一隊的話按「移除組別」。",
+      "This team is not in the 陣容 tab yet: tap an empty slot to pick 1–5 characters in order in one dialog, filling slots 1–5 (numbers stay put; the next pick takes a cancelled number). Tap a filled card to change just that one, drag to swap, tap the minus to clear, then Save — all teams are copied in one tap; paste them back at A1 of the 陣容 tab in your sheet to store them (A category / B name / C characters; a text box only pops up for manual copying if the clipboard is blocked). Cancel only discards this edit; the team slot stays. Use Remove group if you do not want this team.")
       : team.isNew ? L(
-      "這是新組：點空位會開彈窗依序點選 1~5 隻填入位置 1~5（編號不重排，取消的編號由下一隻補上），點已有角色換單隻、拖卡片互換、點右上角減號清空，選好按儲存，會跳出整份陣容文字，複製後貼回你試算表「陣容」分頁的 A1 就存好了（A 分類「"+esc(team.category || teamSheetCat(teamCatKey(team)))+"」、B 名稱「"+esc(team.name)+"」、C 角色五列）。按取消會移除這組。",
-      "This is a new group: tap an empty slot to pick 1–5 characters in order in one dialog, filling slots 1–5 (numbers stay put; the next pick takes a cancelled number). Tap a filled card to change just that one, drag to swap, tap the minus to clear, then Save — the full team text pops up; copy it and paste it back at A1 of the 陣容 tab in your sheet to store it (A category / B name / C characters). Cancel removes this group.")
+      "這是新組：點空位會開彈窗依序點選 1~5 隻填入位置 1~5（編號不重排，取消的編號由下一隻補上），點已有角色換單隻、拖卡片互換、點右上角減號清空，選好按儲存，會自動一鍵複製全部陣容，貼回你試算表「陣容」分頁的 A1 就存好了（A 分類「"+esc(team.category || teamSheetCat(teamCatKey(team)))+"」、B 名稱「"+esc(team.name)+"」、C 角色五列；剪貼簿被擋時才跳出文字框手動複製）。按取消會移除這組。",
+      "This is a new group: tap an empty slot to pick 1–5 characters in order in one dialog, filling slots 1–5 (numbers stay put; the next pick takes a cancelled number). Tap a filled card to change just that one, drag to swap, tap the minus to clear, then Save — all teams are copied in one tap; paste them back at A1 of the 陣容 tab in your sheet to store them (A category / B name / C characters; a text box only pops up for manual copying if the clipboard is blocked). Cancel removes this group.")
       : L(
-      "點空位會開彈窗依序點選填入所有空位（照位置順序，編號不重排，取消的編號由下一隻補上），點已有角色換單隻、拖卡片到另一位置互換、點右上角減號清空，改完按儲存，會跳出整份陣容文字，複製後貼回你試算表「陣容」分頁的 A1 就存好了（A 分類、B 名稱、C 角色三欄）。",
-      "Tap an empty slot to pick characters in order in one dialog, filling all empty slots in slot order (numbers stay put; the next pick takes a cancelled number). Tap a filled card to change just that one, drag a card onto another slot to swap, or tap the minus at its top-right to clear it, then Save: the full team text pops up — copy it and paste it back at A1 of the 陣容 tab in your sheet to store it (A category / B name / C characters)."))+'</p>' : "") +
+      "點空位會開彈窗依序點選填入所有空位（照位置順序，編號不重排，取消的編號由下一隻補上），點已有角色換單隻、拖卡片到另一位置互換、點右上角減號清空，改完按儲存，會自動一鍵複製全部陣容，貼回你試算表「陣容」分頁的 A1 就存好了（A 分類、B 名稱、C 角色三欄；剪貼簿被擋時才跳出文字框手動複製）。",
+      "Tap an empty slot to pick characters in order in one dialog, filling all empty slots in slot order (numbers stay put; the next pick takes a cancelled number). Tap a filled card to change just that one, drag a card onto another slot to swap, or tap the minus at its top-right to clear it, then Save: all teams are copied in one tap — paste them back at A1 of the 陣容 tab in your sheet to store them (A category / B name / C characters; a text box only pops up for manual copying if the clipboard is blocked)."))+'</p>' : "") +
     (msg ? '<p class="team-msg '+msg.kind+'" aria-live="polite">'+esc(L(msg.zh,msg.en))+'</p>' : "") +
     (notes.length
       ? '<details class="team-notes"><summary>'+L("隊員備註","Member notes")+
@@ -6066,11 +6316,11 @@ function teamAddHtml(cat){
     codeField +
     '<button type="submit" class="team-btn primary">'+L("新增組","Add group")+'</button>' +
     '<p class="team-add-hint">'+L(
-      "分類自動帶入目前分類：儲存後複製文字裡 A 分類會寫「"+cat.sheet+"」、B 名稱寫你填的組名、C 角色五列，複製貼回你表「陣容」分頁 A1 就存好了。也可以直接在試算表「陣容」分頁加一組 A 分類／B 名稱／C 角色列，再按「重新抓取」。" +
+      "分類自動帶入目前分類：儲存後會自動一鍵複製全部陣容，複製內容裡 A 分類會寫「"+cat.sheet+"」、B 名稱寫你填的組名、C 角色五列，貼回你表「陣容」分頁 A1 就存好了。也可以直接在試算表「陣容」分頁加一組 A 分類／B 名稱／C 角色列，再按「重新抓取」。" +
       (cat.key === "solo"
         ? "單人突襲選了代碼、名稱留空會自動用「代碼＋下一號」（例如燃燒6），名稱只填數字會接在代碼後，填完整名稱就照自訂名。"
         : ""),
-      "The category is filled in from the current tab: the copied text writes \u201C"+cat.sheet+"\u201D in column A, your group name in B and five characters in C — paste it back at A1 of your 陣容 tab to store it. You can also add an A/B/C group directly in the sheet and tap Refresh." +
+      "The category is filled in from the current tab: saving copies all teams in one tap, with \u201C"+cat.sheet+"\u201D in column A, your group name in B and five characters in C — paste it back at A1 of your 陣容 tab to store it. You can also add an A/B/C group directly in the sheet and tap Refresh." +
       (cat.key === "solo"
         ? " For Solo Raid, picking a code and leaving the name blank auto-numbers it (e.g. 燃燒6); a number-only name is appended to the code; a full name is used as-is."
         : ""))+'</p>' +
@@ -6133,8 +6383,30 @@ function addTeamGroup(rawName, rawCode){
   /* 新組直接開多選彈窗，依序點 1~5 隻填入位置 1~5 */
   openPicker(team.purpose, 0);
 }
-/* 移除組別（已在卡上兩段確認）：從本頁拿掉、記住不要把預設空位補回來，
-   再跳出整份陣容文字（A 分類 B 名稱 C 角色）讓玩家貼回表上同步刪除 */
+/* 移除組別確認彈窗：顯示組別名稱，確定移除／取消，確認後才真的移除 */
+function openRemoveConfirm(team){
+  removeTarget = team;
+  state.teamRemoveConfirm = team.purpose;
+  var label = (team.category || teamSheetCat(teamCatKey(team))) + "／" + team.name;
+  document.getElementById("removeTitle").textContent = L("移除組別", "Remove group");
+  document.getElementById("removeDesc").textContent = L(
+    "確定要移除「"+label+"」這一組嗎？移除後會自動一鍵複製全部陣容，貼回試算表「陣容」分頁 A1（先清掉 A、B、C 三欄舊內容）才算真的從表上刪掉；沒貼回就重新抓取的話，這組會變回來。",
+    "Remove the group \u201C"+label+"\u201D? All teams are then copied in one tap — paste them back at A1 of the 陣容 tab (clear columns A, B and C first) to delete it from your sheet. Refreshing before pasting brings this group back.");
+  document.getElementById("removeCancel").textContent = L("取消", "Cancel");
+  document.getElementById("removeConfirm").textContent = L("確定移除", "Remove");
+  document.getElementById("removeClose").setAttribute("aria-label",
+    L("取消移除", "Cancel removal"));
+  document.getElementById("removeModal").hidden = false;
+  document.getElementById("removeCancel").focus({preventScroll:true});
+}
+function closeRemoveConfirm(){
+  document.getElementById("removeModal").hidden = true;
+  removeTarget = null;
+  state.teamRemoveConfirm = null;
+}
+/* 移除組別（確認彈窗確認後）：從本頁拿掉、記住不要把預設空位補回來，
+   再自動一鍵複製全部陣容（A 分類 B 名稱 C 角色）讓玩家貼回表上同步
+   刪除；剪貼簿被擋時才跳出文字框手動複製 */
 function removeTeam(team){
   if(state.teamEdit){
     setTeamMsg(team.purpose, "err",
@@ -6152,16 +6424,36 @@ function removeTeam(team){
   if(solo) state.teamRemoved["solo|" + solo.code + solo.no] = true;
   state.teams = (state.teams || []).filter(function(t){ return t !== team; });
   delete state.teamMsg[team.purpose];
+  var removedLabel = (team.category || teamSheetCat(teamCatKey(team))) +
+    "／" + team.name;
   state.teamNotice = {
-    zh:"已移除「"+(team.category || teamSheetCat(teamCatKey(team)))+"／"+team.name+"」。把跳出的整份陣容文字複製、貼回你試算表「陣容」分頁的 A1（先清掉 A、B、C 三欄舊內容），再按上方「重新抓取」確認，就真的從表上刪掉了；沒貼回就重新抓取的話，這組會變回來。",
-    en:"Removed \u201C"+(team.category || teamSheetCat(teamCatKey(team)))+" / "+team.name+"\u201D. Copy the full team text that popped up and paste it back at A1 of the 陣容 tab in your sheet (clear columns A, B and C first), then tap Refresh to confirm. Refreshing before pasting brings this group back."};
+    zh:"已移除「"+removedLabel+"」，正在一鍵複製全部陣容…",
+    en:"Removed \u201C"+removedLabel+"\u201D — copying all teams…"};
   persistTeamCache();
   renderTeams();
-  openTeamCopy();
+  copyAllTeams(function(ok, count){
+    if(ok){
+      state.teamNotice = {
+        zh:"已移除「"+removedLabel+"」，全部陣容（"+count+" 組）已一鍵複製。貼回你試算表「陣容」分頁的 A1（先清掉 A、B、C 三欄舊內容），再按上方「重新抓取」確認，就真的從表上刪掉了；沒貼回就重新抓取的話，這組會變回來。",
+        en:"Removed \u201C"+removedLabel+"\u201D and copied all "+count+" team group(s) in one tap. Paste them back at A1 of the 陣容 tab in your sheet (clear columns A, B and C first), then tap Refresh to confirm. Refreshing before pasting brings this group back."};
+      showCopyToast(
+        "已一鍵複製全部陣容（"+count+" 組）。貼到試算表「陣容」分頁 A1（先清掉 A、B、C 三欄舊內容），再按「重新抓取」確認。",
+        "Copied all "+count+" team group(s). Paste at A1 of the 陣容 tab (clear columns A, B and C first), then tap Refresh to confirm.");
+    }else{
+      state.teamNotice = {
+        zh:"已移除「"+removedLabel+"」，但自動複製被瀏覽器擋下了。把跳出文字框裡的整份陣容手動複製、貼回你試算表「陣容」分頁的 A1（先清掉 A、B、C 三欄舊內容），再按上方「重新抓取」確認，就真的從表上刪掉了；沒貼回就重新抓取的話，這組會變回來。",
+        en:"Removed \u201C"+removedLabel+"\u201D, but the browser blocked automatic copying. Copy the full team text from the text box that popped up and paste it back at A1 of the 陣容 tab in your sheet (clear columns A, B and C first), then tap Refresh to confirm. Refreshing before pasting brings this group back."};
+    }
+    renderTeams();
+  });
 }
-/* ---- 複製預設陣容模板（範本版存檔方式：整份 TSV 貼回自己表「陣容」A1） ----
+/* ---- 一鍵複製全部／複製預設陣容模板（範本版存檔方式：整份 TSV 貼回
+   自己表「陣容」A1） ----
    TSV 三欄：A 分類、B 名稱、C 角色，表頭一列、每組五列（A／B 只寫
-   第一列）、組間空一列。網站編輯／新增／移除後複製貼回也輸出這個格式。 */
+   第一列）、組間空一列，含所有分類組別與已填角色。「一鍵複製全部」
+   直接寫入剪貼簿、成功跳提示，不開彈窗；剪貼簿被擋才退回彈窗文字框
+   手動複製。編輯／新增／移除儲存後也走一鍵複製全部；「複製預設陣容
+   模板」保留開彈窗。 */
 /* 預設組別照網站分類順序共 44 組：一般推圖→主線BOSS 五代碼→
    異常個體攔截戰五 Boss→企業塔四→競技場（新人＋特殊 1/2/3），
    再接單人突襲五代碼各五隊共 25 組；「其他」不給預設列，用新增組自己加。
@@ -6260,9 +6552,9 @@ function teamsForCopy(){
     return order[teamCatKey(a)] - order[teamCatKey(b)];
   });
 }
-function teamsTsv(){
+function teamsTsv(teams){
   var lines = ["分類\t名稱\t角色"];
-  teamsForCopy().forEach(function(team, gi){
+  (teams || teamsForCopy()).forEach(function(team, gi){
     if(gi) lines.push("");
     var names = teamNames(team);
     var category = team.category || teamSheetCat(teamCatKey(team));
@@ -6272,53 +6564,121 @@ function teamsTsv(){
   });
   return lines.join("\n");
 }
-function copyText(text, done){
-  function fallback(){
+/* 真複製：先試 Clipboard API，被擋再試 execCommand，兩條都失敗才
+   回報失敗（舊版 fallback 不看結果、永遠宣稱成功，剪貼簿被擋時會
+   讓人以為複製好了） */
+function copyTextStrict(text, done, fail){
+  function legacy(){
     var ta = document.createElement("textarea");
-    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
-    document.body.appendChild(ta); ta.select();
-    try{ document.execCommand("copy"); }catch(e){}
-    ta.remove(); done();
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed"; ta.style.top = "0"; ta.style.left = "0";
+    ta.style.opacity = "0"; ta.style.fontSize = "16px";
+    document.body.appendChild(ta);
+    ta.focus({preventScroll:true});
+    ta.select();
+    try{ ta.setSelectionRange(0, text.length); }catch(e){}
+    var ok = false;
+    try{ ok = document.execCommand("copy") === true; }catch(e){}
+    ta.remove();
+    if(ok) done(); else fail();
   }
-  if(navigator.clipboard && navigator.clipboard.writeText)
-    navigator.clipboard.writeText(text).then(done, fallback);
-  else fallback();
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    try{
+      var pr = navigator.clipboard.writeText(text);
+      if(pr && pr.then) pr.then(done, legacy);
+      else done();
+    }catch(e){ legacy(); }
+  }else legacy();
+}
+function copyText(text, done){
+  copyTextStrict(text, done, done);
+}
+/* 一鍵複製成功提示（底部浮層，幾秒後消失；存中英文，切語言跟著換） */
+var copyToastTimer = null;
+function showCopyToast(zh, en){
+  var el = document.getElementById("copyToast");
+  if(!el) return;
+  el.dataset.zh = zh; el.dataset.en = en;
+  el.textContent = L(zh, en);
+  el.classList.add("show");
+  if(copyToastTimer) clearTimeout(copyToastTimer);
+  copyToastTimer = setTimeout(function(){
+    el.classList.remove("show");
+  }, 4500);
+}
+/* 一鍵複製全部：目前全部陣容（所有分類組別＋已填角色，A 分類
+   B 名稱 C 角色三欄）直接進剪貼簿，不開彈窗；被擋才開文字框彈窗
+   手動複製。onDone(ok, 組數) 讓呼叫端更新自己的訊息／提示 */
+function copyAllTeams(onDone){
+  var teams = teamsForCopy();
+  copyTextStrict(teamsTsv(teams),
+    function(){ if(onDone) onDone(true, teams.length); },
+    function(){
+      openTeamCopy("manual");
+      if(onDone) onDone(false, teams.length);
+    });
 }
 function setTeamMsg(purpose, kind, zh, en){
   state.teamMsg[purpose] = {kind:kind, zh:zh, en:en};
   renderTeams();
 }
+/* 彈窗兩種模式：preset＝「複製預設陣容模板」開的；
+   manual＝一鍵複製被剪貼簿擋下、退回來手動複製的 */
+var teamCopyMode = "preset";
 function renderTeamCopy(){
   var open = document.getElementById("tsOpen");
   if(!open) return;
   open.textContent = L("複製預設陣容模板","Copy preset team template");
+  var copyAll = document.getElementById("tsCopyAll");
+  if(copyAll) copyAll.textContent = L("一鍵複製全部","Copy all teams");
+  var toast = document.getElementById("copyToast");
+  if(toast && toast.classList.contains("show") && toast.dataset.zh)
+    toast.textContent = L(toast.dataset.zh, toast.dataset.en);
   document.getElementById("teamCopyHint").textContent = L(
-    "隊伍存在你試算表的「陣容」分頁（A 分類、B 名稱、C 角色，一組 5 列；舊格式 A 用途、B 名稱也能讀）。還沒有這個分頁的話，按右邊複製預設陣容模板，在你的表新增「陣容」分頁、貼到 A1，再按上方「重新抓取」。每個分類都能直接新增／移除組別，改完複製文字貼回表上同步。",
-    "Teams live in the 陣容 tab of your sheet (A category / B name / C characters, five rows per group; the old A purpose / B name format still works). If you do not have that tab yet, copy the preset team template, add a 陣容 tab to your sheet, paste at A1, then tap Refresh above. Every category can add or remove groups directly; copy the text back to your sheet to sync changes.")
+    "隊伍存在你試算表的「陣容」分頁（A 分類、B 名稱、C 角色，一組 5 列；舊格式 A 用途、B 名稱也能讀）。按「一鍵複製全部」直接複製目前全部陣容，貼回「陣容」分頁 A1 同步；每個分類都能直接新增／移除組別，編輯／新增／移除儲存後也會自動一鍵複製。還沒有這個分頁的話，按「複製預設陣容模板」，在你的表新增「陣容」分頁、貼到 A1，再按上方「重新抓取」。",
+    "Teams live in the 陣容 tab of your sheet (A category / B name / C characters, five rows per group; the old A purpose / B name format still works). Tap Copy all teams to copy every team at once and paste it back at A1 of the 陣容 tab to sync; every category can add or remove groups directly, and saving an edit, addition or removal copies all teams automatically. If you do not have that tab yet, copy the preset team template, add a 陣容 tab to your sheet, paste at A1, then tap Refresh above.")
     + (state.sheetMode === "single"
       ? L("單頁版陣容一樣只要 A 分類、B 名稱、C 角色三欄就好。",
           " In single-tab mode the 陣容 tab only needs the three columns A/B/C.")
       : "");
-  document.getElementById("tsTitle").textContent =
-    L("複製預設陣容模板","Copy preset team template");
-  document.getElementById("tsClose").setAttribute("aria-label",
-    L("關閉複製預設陣容模板","Close copy preset team template"));
+  var manual = teamCopyMode === "manual";
+  document.getElementById("tsTitle").textContent = manual
+    ? L("手動複製全部陣容","Copy all teams manually")
+    : L("複製預設陣容模板","Copy preset team template");
+  document.getElementById("tsClose").setAttribute("aria-label", manual
+    ? L("關閉手動複製全部陣容","Close copy all teams manually")
+    : L("關閉複製預設陣容模板","Close copy preset team template"));
   document.getElementById("tsCopy").textContent =
-    L("複製整份陣容","Copy all teams");
+    L("一鍵複製全部","Copy all teams");
   document.getElementById("tsText").setAttribute("aria-label",
     L("陣容文字","Team text"));
-  document.getElementById("tsHelp").textContent = L(
-    "這是整份陣容（A 分類、B 名稱、C 角色三欄，含 44 組預設與你已填／新增的組別，移除的組別不會出現）。複製後到你的試算表「陣容」分頁，點 A1 貼上就存好了；貼之前先把 A、B、C 三欄舊內容清掉，免得舊組別殘留。貼完回來按上方「重新抓取」確認同步。之後自己改組別只要改 A 分類／B 名稱，或加一組 A／B／C 列就可以。",
-    "This is the full team list (A category / B name / C characters, including the 44 preset groups plus your filled and added groups; removed groups are left out). Copy it, go to the 陣容 tab of your sheet, click A1 and paste to store it. Clear columns A, B and C first so old groups do not linger, then come back and tap Refresh to confirm. To change groups later, just edit A/B or add another A/B/C group in the sheet.");
+  document.getElementById("tsHelp").textContent = manual ? L(
+    "自動複製被瀏覽器擋下了，所以改開這個文字框：裡面是目前全部陣容（A 分類、B 名稱、C 角色三欄，含所有分類組別與已填角色，移除的組別不會出現），文字已全選，按 Ctrl／Cmd＋C（手機長按選「複製」）複製後，到你的試算表「陣容」分頁點 A1 貼上就存好了；貼之前先把 A、B、C 三欄舊內容清掉，免得舊組別殘留。貼完回來按上方「重新抓取」確認同步。也可以再按下面「一鍵複製全部」重試自動複製。",
+    "The browser blocked automatic copying, so this text box opened instead: it holds all your current teams (A category / B name / C characters, every category and filled character included; removed groups are left out) and the text is already selected — press Ctrl/Cmd+C (or long-press and choose Copy on mobile), then paste at A1 of the 陣容 tab in your sheet to store it. Clear columns A, B and C first so old groups do not linger, then come back and tap Refresh to confirm. You can also tap Copy all teams below to retry automatic copying.")
+  : L(
+    "這是整份陣容（A 分類、B 名稱、C 角色三欄，含 44 組預設與你已填／新增的組別，移除的組別不會出現）。按下面「一鍵複製全部」直接複製，再到你的試算表「陣容」分頁，點 A1 貼上就存好了；貼之前先把 A、B、C 三欄舊內容清掉，免得舊組別殘留。貼完回來按上方「重新抓取」確認同步。之後自己改組別只要改 A 分類／B 名稱，或加一組 A／B／C 列就可以。",
+    "This is the full team list (A category / B name / C characters, including the 44 preset groups plus your filled and added groups; removed groups are left out). Tap Copy all teams below, then paste at A1 of the 陣容 tab in your sheet to store it. Clear columns A, B and C first so old groups do not linger, then come back and tap Refresh to confirm. To change groups later, just edit A/B or add another A/B/C group in the sheet.");
   if(!document.getElementById("tsModal").hidden)
     document.getElementById("tsText").value = teamsTsv();
 }
-function openTeamCopy(){
+function openTeamCopy(mode){
+  teamCopyMode = mode === "manual" ? "manual" : "preset";
   renderTeamCopy();
-  document.getElementById("tsText").value = teamsTsv();
-  document.getElementById("tsMsg").textContent = "";
+  var ta = document.getElementById("tsText");
+  ta.value = teamsTsv();
+  document.getElementById("tsMsg").textContent = teamCopyMode === "manual"
+    ? L("剪貼簿被擋，文字已全選：按 Ctrl／Cmd＋C 手動複製，或按下面「一鍵複製全部」重試。",
+        "Clipboard blocked — the text is selected: press Ctrl/Cmd+C to copy manually, or tap Copy all teams below to retry.")
+    : "";
   document.getElementById("tsModal").hidden = false;
-  document.getElementById("tsCopy").focus({preventScroll:true});
+  if(teamCopyMode === "manual"){
+    ta.focus({preventScroll:true});
+    ta.select();
+    try{ ta.setSelectionRange(0, ta.value.length); }catch(e){}
+  }else{
+    document.getElementById("tsCopy").focus({preventScroll:true});
+  }
 }
 function closeTeamCopy(){
   document.getElementById("tsModal").hidden = true;
@@ -6328,9 +6688,11 @@ function persistTeamCache(){
   if(!lastSheetData) return;
   lastTeamRows = [["分類","名稱","角色"]].concat(teamsTsv().split("\n").slice(1)
     .map(function(l){ return l.split("\t"); }));
-  saveSheetCache(lastSheetData, lastTeamRows);
+  if(dataSource === "bookmark") saveBookmarkCache();
+  else saveSheetCache(lastSheetData, lastTeamRows);
 }
-/* 儲存：先套用到本頁（含本地快取），再跳出整份陣容文字讓玩家貼回表上 */
+/* 儲存（編輯／新增都走這裡）：先套用到本頁（含本地快取），再自動
+   一鍵複製全部陣容讓玩家貼回表上；剪貼簿被擋才跳文字框手動複製 */
 function saveTeam(team){
   var names = state.teamEdit.names.slice();
   team.members.forEach(function(m,i){ m.name = names[i]; });
@@ -6339,9 +6701,22 @@ function saveTeam(team){
   state.teamEdit = null;
   persistTeamCache();
   setTeamMsg(team.purpose, "ok",
-    "已套用到本頁。把跳出的整份陣容文字複製、貼回你試算表「陣容」分頁的 A1（先清掉 A、B、C 三欄舊內容），再按上方「重新抓取」確認，就存好了。沒貼回表上就重新抓取的話，會變回表上的舊隊伍。",
-    "Applied on this page. Copy the full team text that popped up and paste it back at A1 of the 陣容 tab in your sheet (clear columns A, B and C first), then tap Refresh to confirm. Refreshing before pasting brings back the old teams from your sheet.");
-  openTeamCopy();
+    "已套用到本頁，正在一鍵複製全部陣容…",
+    "Applied on this page — copying all teams…");
+  copyAllTeams(function(ok, count){
+    if(ok){
+      setTeamMsg(team.purpose, "ok",
+        "已套用到本頁，全部陣容（"+count+" 組）已一鍵複製。貼回你試算表「陣容」分頁的 A1（先清掉 A、B、C 三欄舊內容），再按上方「重新抓取」確認，就存好了。沒貼回表上就重新抓取的話，會變回表上的舊隊伍。",
+        "Applied on this page and copied all "+count+" team group(s) in one tap. Paste them back at A1 of the 陣容 tab in your sheet (clear columns A, B and C first), then tap Refresh to confirm. Refreshing before pasting brings back the old teams from your sheet.");
+      showCopyToast(
+        "已一鍵複製全部陣容（"+count+" 組）。貼到試算表「陣容」分頁 A1（先清掉 A、B、C 三欄舊內容），再按「重新抓取」確認。",
+        "Copied all "+count+" team group(s). Paste at A1 of the 陣容 tab (clear columns A, B and C first), then tap Refresh to confirm.");
+    }else{
+      setTeamMsg(team.purpose, "err",
+        "已套用到本頁，但自動複製被瀏覽器擋下了。把跳出文字框裡的整份陣容手動複製、貼回你試算表「陣容」分頁的 A1（先清掉 A、B、C 三欄舊內容），再按上方「重新抓取」確認，就存好了。沒貼回表上就重新抓取的話，會變回表上的舊隊伍。",
+        "Applied on this page, but the browser blocked automatic copying. Copy the full team text from the text box that popped up and paste it back at A1 of the 陣容 tab in your sheet (clear columns A, B and C first), then tap Refresh to confirm. Refreshing before pasting brings back the old teams from your sheet.");
+    }
+  });
 }
 /* ---- 選角彈窗 ----
    點已有角色：換單隻（原作法）。
@@ -6658,6 +7033,29 @@ document.getElementById("teamsBody").addEventListener("click", function(e){
     renderTeams();
     return;
   }
+  var emptyBtn = e.target.closest("[data-empty-slot],[data-empty-wide]");
+  if(emptyBtn){
+    var ep = emptyBtn.getAttribute("data-purpose");
+    var eteam = (state.teams||[]).filter(function(t){ return t.purpose===ep; })[0];
+    if(!eteam) return;
+    if(state.teamEdit && state.teamEdit.purpose !== ep){
+      setTeamMsg(ep, "err",
+        "先儲存或取消正在編輯的隊伍，再編輯這一組。",
+        "Save or cancel the team you are editing before editing this group.");
+      return;
+    }
+    var eslot = emptyBtn.hasAttribute("data-empty-wide") ? 0
+      : parseInt(emptyBtn.getAttribute("data-empty-slot"),10);
+    if(!state.teamEdit){
+      state.teamRemoveConfirm = null;
+      state.teamEdit = {purpose:ep,
+        names: eteam.members.map(function(m){ return m.name; })};
+      delete state.teamMsg[ep];
+      renderTeams();
+    }
+    openPicker(ep, eslot);
+    return;
+  }
   var slotBtn = e.target.closest("[data-slot]");
   if(slotBtn && state.teamEdit){
     openPicker(slotBtn.getAttribute("data-purpose"),
@@ -6676,14 +7074,8 @@ document.getElementById("teamsBody").addEventListener("click", function(e){
           "先儲存或取消正在編輯的隊伍，再移除組別。",
           "Save or cancel the team you are editing before removing a group.");
       }else{
-        state.teamRemoveConfirm = purpose;
-        renderTeams();
+        openRemoveConfirm(team);
       }
-    }else if(act==="remove-cancel"){
-      state.teamRemoveConfirm = null;
-      renderTeams();
-    }else if(act==="remove-confirm"){
-      removeTeam(team);
     }else if(act==="edit"){
       state.teamRemoveConfirm = null;
       state.teamEdit = {purpose:purpose,
@@ -6704,7 +7096,7 @@ document.getElementById("teamsBody").addEventListener("click", function(e){
       }
       renderTeams();
     }else if(act==="copy"){
-      copyText(state.teamEdit.names.join("\n"), function(){
+      copyTextStrict(state.teamEdit.names.join("\n"), function(){
         if(team.isNew){
           setTeamMsg(purpose, "ok",
             "已複製五人名單。手動新增的話，在「陣容」分頁尾端空一列、A 分類寫「"+(team.category || teamSheetCat(teamCatKey(team)))+"」、B 名稱寫「"+team.name+"」，再把名單貼到同一列起的 C 欄五列。",
@@ -6714,6 +7106,10 @@ document.getElementById("teamsBody").addEventListener("click", function(e){
             "已複製五人名單，貼到「陣容」分頁這一組的 C 欄即可。",
             "Copied the five names; paste them into column C of this group in the 陣容 tab.");
         }
+      }, function(){
+        setTeamMsg(purpose, "err",
+          "自動複製被瀏覽器擋下了。改按「儲存」，會一鍵複製全部陣容（被擋時跳文字框手動複製），貼回「陣容」分頁 A1 同步。",
+          "The browser blocked automatic copying. Tap Save instead — it copies all teams in one tap (or opens a text box for manual copying if blocked) to paste back at A1 of the 陣容 tab.");
       });
     }else if(act==="save"){
       saveTeam(team);
@@ -6759,22 +7155,53 @@ document.getElementById("bossClose").addEventListener("click", closeBossNotes);
 document.getElementById("bossModal").addEventListener("click", function(e){
   if(e.target.id==="bossModal") closeBossNotes();
 });
+document.getElementById("removeCancel").addEventListener("click", closeRemoveConfirm);
+document.getElementById("removeClose").addEventListener("click", closeRemoveConfirm);
+document.getElementById("removeModal").addEventListener("click", function(e){
+  if(e.target.id==="removeModal") closeRemoveConfirm();
+});
+document.getElementById("removeConfirm").addEventListener("click", function(){
+  var team = removeTarget;
+  closeRemoveConfirm();
+  if(team) removeTeam(team);
+});
 document.addEventListener("keydown", function(e){
   if(e.key!=="Escape") return;
-  if(!document.getElementById("bossModal").hidden) closeBossNotes();
+  if(!document.getElementById("removeModal").hidden) closeRemoveConfirm();
+  else if(!document.getElementById("bossModal").hidden) closeBossNotes();
   else if(!document.getElementById("pickerModal").hidden) closePicker();
   else if(!document.getElementById("tsModal").hidden) closeTeamCopy();
 });
-document.getElementById("tsOpen").addEventListener("click", openTeamCopy);
+document.getElementById("tsOpen").addEventListener("click", function(){
+  openTeamCopy("preset");
+});
+document.getElementById("tsCopyAll").addEventListener("click", function(){
+  copyAllTeams(function(ok, count){
+    if(ok) showCopyToast(
+      "已一鍵複製全部陣容（"+count+" 組，A 分類／B 名稱／C 角色）。貼到試算表「陣容」分頁 A1（先清掉 A、B、C 三欄舊內容），再按「重新抓取」確認。",
+      "Copied all "+count+" team group(s) (A category / B name / C characters). Paste at A1 of the 陣容 tab (clear columns A, B and C first), then tap Refresh to confirm.");
+  });
+});
 document.getElementById("tsClose").addEventListener("click", closeTeamCopy);
 document.getElementById("tsModal").addEventListener("click", function(e){
   if(e.target.id==="tsModal") closeTeamCopy();
 });
 document.getElementById("tsCopy").addEventListener("click", function(){
-  copyText(document.getElementById("tsText").value, function(){
+  copyTextStrict(document.getElementById("tsText").value, function(){
     document.getElementById("tsMsg").textContent = L(
-      "已複製。去你的試算表「陣容」分頁點 A1 貼上（先清掉 A、B、C 三欄舊內容），貼完回來按「重新抓取」。",
-      "Copied. Paste at A1 of the 陣容 tab in your sheet (clear columns A, B and C first), then come back and tap Refresh.");
+      "已一鍵複製全部。去你的試算表「陣容」分頁點 A1 貼上（先清掉 A、B、C 三欄舊內容），貼完回來按「重新抓取」。",
+      "Copied all teams. Paste at A1 of the 陣容 tab in your sheet (clear columns A, B and C first), then come back and tap Refresh.");
+    showCopyToast(
+      "已一鍵複製全部陣容。貼到試算表「陣容」分頁 A1（先清掉 A、B、C 三欄舊內容），再按「重新抓取」確認。",
+      "Copied all teams. Paste at A1 of the 陣容 tab (clear columns A, B and C first), then tap Refresh to confirm.");
+  }, function(){
+    var ta = document.getElementById("tsText");
+    ta.focus({preventScroll:true});
+    ta.select();
+    try{ ta.setSelectionRange(0, ta.value.length); }catch(e){}
+    document.getElementById("tsMsg").textContent = L(
+      "自動複製被瀏覽器擋下了，文字已全選：按 Ctrl／Cmd＋C（手機長按選「複製」）手動複製，再去「陣容」分頁點 A1 貼上。",
+      "The browser blocked automatic copying — the text is selected: press Ctrl/Cmd+C (or long-press and choose Copy on mobile), then paste at A1 of the 陣容 tab.");
   });
 });
 
@@ -6951,6 +7378,21 @@ document.getElementById("resultLine").addEventListener("click", function(e){
   renderTierChips(); renderSelects(); renderGrid(true);
 });
 document.getElementById("refreshBtn").addEventListener("click", function(){
+  if(dataSource === "bookmark"){
+    /* 書籤模式重新抓取只更新陣容，圖鑑維持書籤傳入 */
+    if(SHEET_ID || bookmarkSheetId || knownSheetId()){
+      refreshBookmarkTeams().then(function(ok){
+        if(ok) showCopyToast("陣容已從試算表更新，圖鑑仍是書籤傳入資料。",
+          "Teams updated from your sheet; the catalog stays on bookmark data.");
+        else showCopyToast("抓不到試算表「陣容」分頁，先保留目前陣容。",
+          "Could not load the 陣容 tab — keeping the current teams.");
+      });
+    }else{
+      if(state.page !== "catalog") setPage("catalog", true);
+      document.getElementById("sheetInput").focus();
+    }
+    return;
+  }
   if(!SHEET_ID && state.page !== "catalog") setPage("catalog", true);
   loadLive();
 });
@@ -6962,9 +7404,69 @@ document.getElementById("setupForm").addEventListener("submit", function(e){
       "That does not look like a Google Sheet link. Paste the full sheet URL.");
     return;
   }
-  loadLive(id);
+  if(dataSource === "bookmark") linkBookmarkSheet(id);
+  else loadLive(id);
 });
 document.getElementById("sheetClearBtn").addEventListener("click", clearSheet);
+document.getElementById("bookmarkClearBtn").addEventListener("click", clearBookmarkData);
+
+/* ---- 書籤一鍵傳入（gsb 協定）----
+   BlaBlaLink 書籤 window.open 本站 #gsb-transfer，載入後回 gsb-ready，
+   書籤 postMessage gsb-data（單頁版 24 欄 TSV）。只接受
+   https://www.blablalink.com 來源、type=gsb-data、game=nikke；
+   資料只存這台裝置 localStorage，不上傳任何伺服器。
+   陣容不跟著傳，仍讀試算表「陣容」分頁、不清掉既有陣容。 */
+var GSB_ORIGIN = "https://www.blablalink.com";
+function gsbAck(ok, error){
+  if(!window.opener) return;
+  var msg = {type:"gsb-ack", game:"nikke", ok:!!ok};
+  if(!ok) msg.error = String(error || "解析失敗");
+  try{ window.opener.postMessage(msg, GSB_ORIGIN); }catch(e){}
+}
+function parseBookmarkTsv(tsv){
+  if(typeof tsv !== "string" || !tsv.trim())
+    throw new Error("沒有收到資料（tsv 空白）");
+  var lines = tsv.split(/\r\n|\r|\n/);
+  while(lines.length && !lines[lines.length-1].trim()) lines.pop();
+  var rows = lines.map(function(l){ return l.split("\t"); });
+  if(!isSingleHeader(rows))
+    throw new Error("表頭不是單頁版 24 欄（角色／戰力／突破／…／鞋子詞條3）");
+  var data = singleSheetData(rows);
+  if(!data) throw new Error("資料格式不符");
+  if(data.acquired.length < 2) throw new Error("資料裡沒有任何角色");
+  if(!isValidSheetData(data)) throw new Error("資料格式不符");
+  return data;
+}
+window.addEventListener("message", function(e){
+  if(e.origin !== GSB_ORIGIN) return;
+  var d = e.data;
+  if(!d || d.type !== "gsb-data" || d.game !== "nikke") return;
+  try{
+    var data = parseBookmarkTsv(d.tsv);
+    gsbReceivedAt = Date.now();
+    applyBookmarkData(data, gsbReceivedAt, null, knownSheetId());
+    saveBookmarkCache();
+    renderSetup(true);
+    setSetupError("");
+    showCopyToast(
+      "書籤資料已傳入（已取得 "+(data.acquired.length-1)+" 名），存在這台裝置的瀏覽器裡。",
+      "Bookmark data received ("+(data.acquired.length-1)+" owned), stored in this browser.");
+    gsbAck(true);
+    refreshBookmarkTeams();
+  }catch(err){
+    var message = err && err.message ? err.message : String(err);
+    gsbAck(false, message);
+    setSetupError(
+      "書籤傳入的資料解析失敗："+message+"。可以改用複製貼上：把一包貼到試算表「資料」分頁 A1，再連結試算表。",
+      "Could not parse the bookmark data: "+message+". You can paste the pack at A1 of the \u201C資料\u201D tab in your sheet and link the sheet instead.");
+  }
+});
+if(window.opener && String(location.hash || "").indexOf("gsb-transfer") >= 0){
+  try{
+    window.opener.postMessage(
+      {type:"gsb-ready", game:"nikke", version:1}, GSB_ORIGIN);
+  }catch(e){}
+}
 
 applyStaticLang();
 applyCachedOrEmpty();
@@ -6976,6 +7478,7 @@ if(initRoute.char){
   if(initRoute.stand && state.current)
     openLightbox(state.current, {fromHistory:true});
 }
+if(dataSource === "bookmark" && bookmarkSheetId) refreshBookmarkTeams();
 loadLive();
 </script>
 </body>
