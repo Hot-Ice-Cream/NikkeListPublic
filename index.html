@@ -1517,7 +1517,7 @@ body.no-data .controls,body.no-data .listbar,body.no-data #grid{display:none}
  </section>
 </div>
 
-<div class="version-badge" aria-label="網站版本">v2026.12.27-28</div>
+<div class="version-badge" aria-label="網站版本">v2026.12.27-29</div>
 <div class="copy-toast" id="copyToast" role="status" aria-live="polite"></div>
 
 <div class="info-modal" id="infoModal" hidden role="dialog" aria-modal="true" aria-labelledby="infoTitle">
@@ -5827,21 +5827,20 @@ function teamMemberHtml(team, slot, name, editing){
           "Edit \u201C"+team.name+"\u201D slot "+(slot+1)+", tap to pick"))+
     '">'+inner+'</button>';
 }
-/* 名單裡未取得的人數（空位與查無此人不算）；含未取得的隊伍不能用，
-   標題旁警告、卡上標未取得。編輯草稿也算，選到未取得立刻提示 */
-function countNotOwned(names){
-  var n = 0;
+/* 含未取得的隊伍不能用：提醒跟著每一隊顯示（該隊標題列下方，
+   寫出是誰未取得），整梯／合併區塊頂部不彙總，免得看起來像第一隊
+   有未取得。空位與查無此人不算；編輯草稿也算，選到未取得立刻提示 */
+function notOwnedWarnHtml(names){
+  var missing = [];
   names.forEach(function(name){
     var ch = name && state.byName[name];
-    if(ch && !ch.mine.owned) n++;
+    if(ch && !ch.mine.owned) missing.push(dispName(ch));
   });
-  return n;
-}
-function notOwnedWarnHtml(count){
-  if(!count) return "";
+  if(!missing.length) return "";
   return '<span class="team-warn" role="note">' +
-    L("含 "+count+" 名未取得角色，這隊不能用",
-      count+" not-owned — this team can't be used") + '</span>';
+    esc(L("含 "+missing.length+" 名未取得角色（"+missing.join("、")+"），這隊不能用",
+      missing.length+" not-owned ("+missing.join(", ")+") — this team can't be used")) +
+    '</span>';
 }
 function teamCardHtml(team, sub, opts){
   opts = opts || {};
@@ -5866,7 +5865,7 @@ function teamCardHtml(team, sub, opts){
       : '<h3 class="team-purpose">'+mqHtml("tp-name", teamLabel(team))+newTag+'</h3>') +
     (hasPower ? '<span class="team-cp">'+L("總戰力","Total CP")+'<b>'+
       fmtPower(total)+'</b></span>' : "") +
-    notOwnedWarnHtml(countNotOwned(names)) +
+    notOwnedWarnHtml(names) +
     '<span class="sp"></span>' +
     (editing
       ? '<button type="button" class="team-btn primary" data-act="save" data-purpose="'+esc(team.purpose)+'">'+L("儲存","Save")+'</button>' +
@@ -5914,9 +5913,8 @@ function specialArenaNo(name){
   return m ? soloNoOf(m[1]) : 0;
 }
 function specialArenaHtml(teams, hideTitle){
-  var total = 0, hasPower = false, missing = 0;
+  var total = 0, hasPower = false;
   teams.forEach(function(team){
-    missing += countNotOwned(teamNames(team));
     teamNames(team).forEach(function(n){
       var ch = n && state.byName[n];
       if(ch && ch.mine.power!=null){ total += ch.mine.power; hasPower = true; }
@@ -5929,7 +5927,6 @@ function specialArenaHtml(teams, hideTitle){
     (hasPower ? '<span class="team-cp">' +
       L(teams.length+"隊總戰力","Total CP ("+teams.length+" teams)") +
       '<b>' + fmtPower(total) + '</b></span>' : "") +
-    notOwnedWarnHtml(missing) +
     '</div>' +
     teams.map(function(t){ return teamCardHtml(t, true); }).join("") +
     '</article>';
@@ -5968,9 +5965,8 @@ function arenaCardsHtml(groups){
 /* 單人突襲選中代碼的五隊合併成一區塊（仿特殊競技場）：外框一張卡，
    標題是代碼（帶圖標）＋五隊總戰力，裡面每隊一段，編輯／儲存分開 */
 function soloCodeBlockHtml(code, teams){
-  var total = 0, hasPower = false, missing = 0;
+  var total = 0, hasPower = false;
   teams.forEach(function(team){
-    missing += countNotOwned(teamNames(team));
     teamNames(team).forEach(function(n){
       var ch = n && state.byName[n];
       if(ch && ch.mine.power!=null){ total += ch.mine.power; hasPower = true; }
@@ -5984,7 +5980,6 @@ function soloCodeBlockHtml(code, teams){
     (hasPower ? '<span class="team-cp">' +
       L(teams.length+"隊總戰力","Total CP ("+teams.length+" teams)") +
       '<b>' + fmtPower(total) + '</b></span>' : "") +
-    notOwnedWarnHtml(missing) +
     '</div>' +
     '<div class="boss-hints-row">' + bossHintsHtml(code) + '</div>' +
     teams.map(function(t){ return teamCardHtml(t, true); }).join("") +
@@ -6743,7 +6738,7 @@ function saveTeam(team){
    篩選只縮小清單，已選編號保留（被篩掉的已選者回來時編號還在）。
    清單含未取得角色也能選：已取得排前面、未取得在後面
    標「未取得」，不截斷名單，捲到底都選得到；選進隊伍後隊伍卡會
-   標未取得並警告這隊不能用（countNotOwned／notOwnedWarnHtml）。 */
+   標未取得並警告這隊不能用（notOwnedWarnHtml，逐隊顯示）。 */
 var pickerCtx = null;
 var pickerFilter = null;
 function freshPickerFilter(){
