@@ -976,6 +976,254 @@ html[lang="en"] .card-skill .lb{width:36px}
   color:rgba(235,238,242,.92);background:rgba(16,18,21,.68);
   padding:2px 7px;border-radius:999px;letter-spacing:.02em}
 
+/* ---------- 隊伍頁 ---------- */
+.pagenav{display:inline-flex;border:1px solid #4a5058;border-radius:8px;overflow:hidden;flex:none}
+.pagenav button{background:transparent;border:none;color:#c8ccd2;min-height:36px;padding:4px 14px;font-size:13.5px;font-weight:700}
+.pagenav button+button{border-left:1px solid #4a5058}
+.pagenav button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.pagenav button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.teams{padding:16px 0 6px}
+.team-settings-bar{display:flex;justify-content:flex-end;margin-bottom:2px}
+.ts-body .ts-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.ts-body .ts-row .sp{flex:1}
+.ts-body label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);font-weight:700;margin-top:12px}
+.ts-body input{min-height:42px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel2);padding:8px 12px;font-size:16px;width:100%}
+.ts-body input:focus{outline:2px solid var(--accent);border-color:transparent}
+.ts-body p{color:var(--muted);font-size:13px;line-height:1.75;margin:0}
+.ts-body .team-msg:empty{display:none}
+.ts-body textarea{width:100%;min-height:180px;resize:vertical;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;
+  font:12px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all;margin:12px 0 0}
+.team-btn{min-height:38px;padding:6px 14px;border-radius:9px;border:1.5px solid var(--line);
+  background:var(--panel);font-weight:700;font-size:13.5px;flex:none}
+.team-btn:hover{border-color:var(--accent)}
+.team-btn.primary{background:var(--dark);color:var(--accent);border-color:var(--dark)}
+@media (prefers-color-scheme:dark){.team-btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}}
+.team-btn:disabled{opacity:.5;cursor:default}
+.team-cat{margin:24px 0 10px;font-size:19px;font-weight:900;display:flex;align-items:center;gap:9px}
+.team-cat::before{content:"";width:5px;height:20px;background:var(--accent);border-radius:3px;flex:none}
+.team-cat .n{font-family:"Barlow Condensed",sans-serif;color:var(--muted);font-size:16px}
+.team-empty{color:var(--muted);font-size:13.5px;margin:0 0 4px;line-height:1.7}
+/* 「其他」分類新增組：輸入組名建一組空隊伍，直接進編輯選角 */
+.team-add{background:var(--panel);border:1.5px dashed var(--line);border-radius:14px;
+  padding:14px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.team-add label{display:flex;flex-direction:column;gap:4px;flex:1 1 220px;min-width:0;
+  font-size:12px;color:var(--muted);font-weight:700}
+.team-add input{min-height:44px;border:1.5px solid var(--line);border-radius:10px;
+  background:var(--panel2);color:var(--ink);padding:8px 12px;font-size:16px;width:100%}
+.team-add input:focus{outline:2px solid var(--accent);border-color:transparent}
+.team-add .team-btn{min-height:44px}
+.team-add .team-add-hint{flex-basis:100%;color:var(--muted);font-size:13px;line-height:1.7;margin:0}
+.team-add .team-msg{flex-basis:100%;margin:0}
+/* 隊伍分類改下拉選單選，手機不佔兩排籤列 */
+.team-cat-row{margin:14px 0 2px}
+.team-cat-field{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);font-weight:700}
+.team-cat-field select{width:min(340px,100%);min-height:44px;border:1.5px solid var(--line);
+  border-radius:10px;background:var(--panel);color:var(--ink);
+  padding:8px 12px;font-size:16px;font-weight:800}
+.team-cat-field select:focus{outline:2px solid var(--accent);border-color:transparent}
+.team-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.team-card.editing{border-color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+/* 特殊競技場 1/2/3 合併成一組區塊三隊一起看：外框一張卡，裡面每隊
+   一段（虛線分隔），編輯／儲存仍各隊自己的按鈕分開處理 */
+.team-sub{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.team-sub.editing{outline:1.5px solid var(--accent);outline-offset:6px;border-radius:4px}
+/* 單人突襲代碼選擇：只有 icon，五個一排不換行等寬，選中黃底，
+   選哪個代碼就只顯示該代碼的五隊合併區塊 */
+.solo-code-row{display:flex;gap:7px;flex-wrap:nowrap;margin:0 0 12px}
+.solo-code-row .chip{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;
+  justify-content:center;min-height:48px;padding:6px 4px}
+.solo-code-row .chip[aria-pressed="true"]{background:var(--accent);
+  color:var(--accent-ink);border-color:var(--accent)}
+.solo-code-icon{width:32px;height:26px;object-fit:contain}
+/* 單人突襲五隊合併區塊外框：同其他隊伍區塊外框，邊框照代碼色 */
+.team-card.team-solo-block{border:1.5px solid var(--code-bar,var(--line))}
+.team-code-icon{width:30px;height:24px;object-fit:contain;vertical-align:-6px;margin-right:3px}
+/* 分區／外標題豎條樣式（照附圖「競技場 4」：豎條＋粗標題＋灰數字）：
+   競技場分區用黃豎條，異攔／主線 BOSS 外標題豎條換代碼色、
+   卡片邊框同色，卡內不再重複標題，只留戰力與按鈕 */
+.team-section-title{display:flex;align-items:center;gap:9px;
+  margin:20px 0 10px;font-size:18px;font-weight:900;line-height:1.35}
+.team-section-title::before{content:"";width:5px;height:22px;flex:none;
+  background:var(--accent);border-radius:3px}
+.team-section-title .n{font-family:"Barlow Condensed",sans-serif;
+  color:var(--muted);font-size:16px;font-weight:600}
+.team-coded{margin-bottom:12px}
+.team-coded-title{display:flex;align-items:center;gap:9px;margin:0 0 10px;
+  font-size:18px;font-weight:900;line-height:1.35}
+.team-coded-title::before{content:"";width:5px;height:22px;flex:none;
+  background:var(--code-bar);border-radius:3px}
+.team-card.team-coded-card{border:1.5px solid var(--code-bar);margin-bottom:0}
+.team-card.team-coded-card.editing{border-color:var(--accent)}
+.team-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.team-purpose{font-size:17px;font-weight:900;margin:0;flex:1 1 0;min-width:0;
+  display:flex;align-items:center;gap:6px}
+.team-purpose .tp-name{flex:1 1 auto;min-width:0}
+.team-purpose .team-cp{flex:none;margin-left:0}
+.team-cp{color:var(--muted);font-size:13px;flex:none;white-space:nowrap;
+  margin-left:auto;text-align:right}
+.team-head .team-btn{flex:none;white-space:nowrap}
+.team-card.editing .team-head,.team-sub.editing .team-head{flex-wrap:wrap}
+/* 隊伍含未取得角色：標題旁警告這隊不能用，卡上也標未取得（頭像本來就灰階） */
+.team-warn{display:inline-flex;align-items:center;background:var(--bad-bg);color:var(--bad);
+  border:1px solid var(--bad);border-radius:999px;padding:2px 10px;
+  font-size:12.5px;font-weight:800;line-height:1.5;order:10;flex:1 1 100%}
+.tm-notowned{display:inline-block;background:var(--bad-bg);color:var(--bad);
+  border:1px solid var(--bad);border-radius:999px;padding:0 8px;
+  font-size:11.5px;font-weight:800;line-height:1.6}
+.team-cp b{font-family:"Barlow Condensed",sans-serif;font-size:18px;color:var(--ink);margin-left:3px}
+.team-head .sp{display:none}
+.team-msg{font-size:13px;line-height:1.7;margin:10px 0 0;color:var(--muted)}
+.team-msg.ok{color:var(--good)} .team-msg.err{color:var(--bad)}
+.team-members{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.team-member{position:relative;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel2);
+  padding:0;text-align:center;display:flex;flex-direction:column;min-width:0;color:inherit;font:inherit}
+button.team-member{cursor:pointer}
+button.team-member:hover,.team-member.editable:hover{border-color:var(--accent)}
+button.team-member:focus-visible,.team-member.editable:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+/* 編輯中可拖拉互換：touch-action none 讓觸控拖拉不被頁面捲動搶走 */
+.team-member.editable{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.team-member.editable:active{cursor:grabbing}
+.team-member img{-webkit-user-drag:none}
+.team-member.drag-source{opacity:.35}
+.team-member.drag-over{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.tm-drag-ghost{position:fixed;left:0;top:0;z-index:200;pointer-events:none;margin:0;
+  border-color:var(--accent);box-shadow:var(--shadow)}
+/* 編輯時右上角圈起來的減號：點了直接清空該位置 */
+.tm-remove{position:absolute;top:6px;right:6px;z-index:2;width:28px;height:28px;padding:0;
+  border-radius:50%;border:1.5px solid rgba(255,255,255,.7);background:rgba(16,18,21,.78);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;line-height:1;cursor:pointer}
+.tm-remove:hover{background:var(--bad);border-color:#fff}
+.tm-remove:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.team-member.notowned .tm-portrait img{filter:grayscale(.85);opacity:.72}
+.team-member.empty{border-style:dashed;color:var(--muted)}
+.tm-portrait.tm-empty-portrait{display:flex;align-items:center;justify-content:center}
+.tm-empty-plus{font-size:44px;font-weight:300;line-height:1;color:var(--muted);opacity:.65}
+.tm-portrait{display:block;position:relative;aspect-ratio:231/268;background:var(--panel);overflow:hidden;flex:none}
+.tm-portrait img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.tm-portrait .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;color:var(--muted)}
+.tm-pos{position:absolute;top:6px;left:6px;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:13px;
+  background:rgba(16,18,21,.78);color:#fff;border-radius:6px;padding:0 7px;line-height:1.5}
+/* 代碼／武器／爆裂改圖標疊在頭像左側（照圖鑑卡左側圖標作法，位置編號下方直排），
+   卡下只留名稱與戰力，不再放文字標籤 */
+.tm-icons{position:absolute;left:2px;top:34px;display:flex;flex-direction:column;gap:3px;z-index:2}
+.tm-portrait .p-icon{width:34px;height:27px}
+.tm-portrait .p-icon img{width:27px;height:22px;object-fit:contain;
+  filter:drop-shadow(1px 0 0 rgba(0,0,0,.5)) drop-shadow(-1px 0 0 rgba(0,0,0,.5))
+    drop-shadow(0 1px 0 rgba(0,0,0,.5)) drop-shadow(0 -1px 0 rgba(0,0,0,.5))
+    drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+.team-member.notowned .tm-portrait .p-icon img{opacity:1;
+  filter:drop-shadow(1px 0 0 rgba(0,0,0,.5)) drop-shadow(-1px 0 0 rgba(0,0,0,.5))
+    drop-shadow(0 1px 0 rgba(0,0,0,.5)) drop-shadow(0 -1px 0 rgba(0,0,0,.5))
+    drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+.tm-portrait .p-icon.burst{font-size:19px}
+/* 類型圖標疊頭像右上（企業不加）；編輯時右上是移除減號，類型圖標下移讓位 */
+.tm-type{position:absolute;right:2px;top:6px;z-index:2}
+.team-member.editable .tm-type{top:40px}
+.tm-body{padding:8px 6px 10px;display:flex;flex-direction:column;gap:4px;align-items:center;min-width:0;flex:1}
+.team-member.empty .tm-change,.team-member.empty .tm-power{margin-top:auto}
+.tm-name{font-weight:900;font-size:13.5px;line-height:1.35;max-width:100%}
+.mq{overflow:hidden;white-space:nowrap}
+.mq-inner{display:inline-flex;max-width:100%;white-space:nowrap}
+.mq-copy{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mq-copy2{display:none}
+.mq.marquee{text-align:left;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 6px,#000 calc(100% - 6px),transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 6px,#000 calc(100% - 6px),transparent)}
+.mq.marquee .mq-inner{max-width:none;
+  animation:mq-scroll var(--mq-dur,6s) linear infinite;will-change:transform}
+.mq.marquee .mq-copy{flex:none;min-width:auto;overflow:visible;text-overflow:clip}
+.mq.marquee .mq-copy2{display:inline-block;margin-left:2em;flex:none}
+@keyframes mq-scroll{0%,14%{transform:translateX(0)}
+  86%,100%{transform:translateX(var(--mq-shift,-50%))}}
+@media (prefers-reduced-motion:reduce){
+  .mq.marquee .mq-inner{animation:none}
+  .mq.marquee .mq-copy2{display:none}
+}
+.tm-meta{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+.tm-meta .tag{font-size:11.5px;padding:1px 7px}
+.tm-power{font-size:12px;color:var(--muted)}
+.tm-power b{font-family:"Barlow Condensed",sans-serif;font-size:16px;color:var(--ink);margin-left:3px}
+.tm-change{font-size:12px;font-weight:900;color:var(--info)}
+.team-notes{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.team-notes summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var(--muted);min-height:32px;display:flex;align-items:center}
+.team-notes dl{margin:6px 0 2px;display:flex;flex-direction:column;gap:9px}
+.team-notes dt{font-weight:900;font-size:13.5px}
+.team-notes dd{margin:2px 0 0;color:var(--muted);font-size:13.5px;line-height:1.8}
+.picker-search{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);padding:10px 14px;font-size:16px;margin-bottom:12px}
+.picker-search:focus{outline:2px solid var(--accent);border-color:transparent}
+.picker-modal-card{width:min(880px,100%);display:flex;flex-direction:column;overflow:hidden}
+.picker-modal-card .info-body{overflow-y:auto;min-height:0;padding-top:2px}
+/* 搜尋與多選狀態列固定在彈窗上方，只有角色清單捲動 */
+.picker-tools{padding:16px 18px 0;flex:none}
+.picker-tools .picker-search{margin-bottom:12px}
+/* 選角篩選比照圖鑑：評價膠囊單排橫滑（出血到彈窗邊緣）＋下拉列，
+   與搜尋並用；篩選只縮小清單，不影響多選已選編號 */
+.picker-tierchips{margin:0 -18px 2px;padding:3px 18px 7px;scroll-padding-inline:18px}
+.picker-selects{margin-bottom:12px}
+.picker-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.picker-card{width:100%}
+.picker-card.picker-current{border-color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.picker-clear-name{color:var(--bad)}
+.picker-none{grid-column:1/-1}
+/* 有空位時的多選：依序點選填入空位，卡上黃圈數字是編號，照編號對應空位順序填入 */
+.picker-multi{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.picker-multi[hidden]{display:none}
+.picker-multi-status{flex:1;font-size:13px;color:var(--muted);line-height:1.6}
+.picker-multi-status b{color:var(--ink)}
+.picker-card.picker-picked{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.picker-order{position:absolute;top:6px;left:6px;z-index:2;min-width:27px;height:27px;padding:0 7px;
+  border-radius:999px;background:var(--accent);color:var(--accent-ink);
+  font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:17px;line-height:1;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.picker-card.picker-inteam{opacity:.45;cursor:default}
+.picker-card.picker-inteam .tm-portrait img{filter:grayscale(.85)}
+.picker-inteam-tag{font-size:12px;font-weight:900;color:var(--muted)}
+@media (max-width:560px){
+  .picker-tools{padding:13px 13px 0}
+  .picker-tierchips{margin:0 -13px 2px;padding:3px 13px 7px;scroll-padding-inline:13px}
+}
+@media (max-width:680px){
+  .picker-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  /* 手機五卡一列等比例縮放：外框內距收窄把寬度還給卡片，
+     名稱單行不超出卡片，太長的改跑馬燈捲動（短名置中不動），
+     爆裂／代碼圖標縮小疊頭像，戰力標籤與數字上下排，字級隨寬度縮 */
+  .team-card{padding:10px 8px}
+  .team-head{gap:7px;margin-bottom:9px}
+  .team-purpose{font-size:15.5px}
+  .team-cp{font-size:11.5px}.team-cp b{font-size:16px}
+  .team-head .team-btn{min-height:36px;padding:5px 11px;font-size:12.5px}
+  .team-members{gap:5px}
+  .tm-body{padding:6px 2px 8px;gap:3px}
+  .team-members .tm-name{font-size:clamp(10px,2.85vw,11.5px);line-height:1.3;min-height:1.3em;
+    width:100%;text-align:center}
+  .picker-list .tm-name{font-size:clamp(10px,2.85vw,11.5px);line-height:1.3;min-height:2.6em;
+    white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;
+    display:flex;align-items:center;justify-content:center}
+  .tm-icons{left:1px;top:28px;gap:2px}
+  .tm-portrait .p-icon{width:23px;height:19px}
+  .tm-portrait .p-icon img{width:19px;height:16px}
+  .tm-portrait .p-icon.burst{font-size:14px}
+  .tm-type{right:1px;top:4px}
+  .team-member.editable .tm-type{top:34px}
+  .tm-meta .tag{font-size:10px;padding:1px 5px;gap:3px;white-space:nowrap;line-height:1.45}
+  .tm-meta .tag-icon{height:12px;max-width:14px}
+  .tm-power{display:flex;flex-direction:column;align-items:center;line-height:1.3;
+    font-size:clamp(9px,2.6vw,10.5px)}
+  .tm-power b{font-size:clamp(12px,3.6vw,14px);margin-left:0}
+  .tm-change{font-size:10px;white-space:nowrap}
+  .tm-pos{top:4px;left:4px;font-size:11px;padding:0 5px}
+  .tm-remove{top:4px;right:4px;width:24px;height:24px;font-size:16px}
+  .tm-empty-plus{font-size:34px}
+}
+
+/* 圖鑑／隊伍切換平滑過渡：新頁淡入並微微上滑 */
+@keyframes pageEnter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.page-enter{animation:pageEnter .34s cubic-bezier(.22,.8,.32,1)}
+.pagenav button{transition:background .22s ease,color .22s ease}
+.team-copy-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.team-copy-bar .team-copy-hint{flex:1 1 260px;color:var(--muted);font-size:13px;line-height:1.65;margin:0}
+@media (prefers-reduced-motion:reduce){.page-enter{animation:none}.pagenav button{transition:none}}
+
 /* 範本版：貼自己的試算表連結 */
 .setup{margin-top:16px;background:var(--dark);color:#f2f3f5;border-radius:16px;
   border-top:4px solid var(--accent);padding:20px;box-shadow:var(--shadow)}
@@ -1008,17 +1256,19 @@ body.no-data .controls,body.no-data .listbar,body.no-data #grid{display:none}
 <header class="topbar">
   <div class="topbar-in">
     <div class="stats" id="stats"></div>
+    <nav class="pagenav" id="pageNav" aria-label="頁面"><button type="button" data-page="catalog" aria-pressed="true">圖鑑</button><button type="button" data-page="teams" aria-pressed="false">隊伍</button></nav>
     <div class="sync"><div class="langtoggle" id="langToggle" role="group" aria-label="語言"><button type="button" data-lang="zh" aria-pressed="true">中</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div><span class="dot" id="syncDot"></span><span id="syncText">尚未連結試算表</span>
       <button type="button" id="refreshBtn">重新抓取</button></div>
   </div>
 </header>
 
 <div class="wrap">
+ <div id="catalogPage">
   <section class="setup" id="setupPanel" aria-labelledby="setupTitle">
     <h1 id="setupTitle">貼上你的試算表連結，變成你的圖鑑</h1>
     <div class="setup-desc">
       <p id="setupDesc">這是空資料範本版。準備一張同格式的 Google 試算表，把分享權限設為「知道連結的任何人可檢視」，再把連結貼在下面，就會顯示你自己的角色與練度。</p>
-      <div class="setup-tabs" id="setupTabs" aria-label="需要的分頁"><span>角色清單</span><span>已取得</span><span>未取得</span><span>詞條</span></div>
+      <div class="setup-tabs" id="setupTabs" aria-label="需要的分頁"><span>角色清單</span><span>已取得</span><span>未取得</span><span>詞條</span><span>陣容（隊伍）</span></div>
     </div>
     <form id="setupForm">
       <input id="sheetInput" type="text" inputmode="url" autocomplete="off" spellcheck="false"
@@ -1053,14 +1303,53 @@ body.no-data .controls,body.no-data .listbar,body.no-data #grid{display:none}
     圖鑑推薦、練度與戰力來自你連結的試算表（角色清單／已取得／未取得／詞條分頁）；開啟頁面時會抓該表的最新資料。
     技能說明以技能等級 10 為準，來源 ArenaDoro 中文圖鑑（與遊戲內說明一致）；武器數值與爆裂冷卻來自國際版 Fandom 技能表（與 BlaBlaLink 原生表核對），武器中文名為台服／陸版官方公告的官方譯名（查不到的保留英文原名）。角色卡片圖片（含目前穿著的造型圖）來自<a href="https://nikke-goddess-of-victory-international.fandom.com/wiki/Home" target="_blank" rel="noopener">國際版 Fandom 圖鑑</a>，點詳情角色圖後下半 UI 下滑退場、立繪框在版面內展開顯示全身／動態立繪，來自 Shifty Pad（BlaBlaLink）遊戲資源（載入失敗時以 Fandom 全身圖備援），立繪框下方可切換造型預覽、點立繪播放互動動畫（雙型態角色點一下播變身動畫切換型態、再點一下切回）、左上箭頭返回詳情；部隊 logo 為遊戲 Squad Info 圖，經<a href="https://www.reddit.com/r/NIKKEGoddessofVictory/comments/1w6twzq/nikke_squad_logos/" target="_blank" rel="noopener">Reddit 整理相簿</a>裁切去背；聯動部隊暫無圖、維持純文字。詳情頁上方分類標籤皆可點選看說明，部隊介紹文為官方繁中（BlaBlaLink 原生表）。
   </footer>
+ </div>
+ <section class="teams" id="teamsPage" hidden aria-label="隊伍">
+  <div class="team-settings-bar team-copy-bar">
+    <p class="team-copy-hint" id="teamCopyHint">隊伍存在你試算表的「陣容」分頁。還沒有這個分頁的話，按右邊複製預設陣容文字，在你的表新增「陣容」分頁、貼到 A1，再按上方「重新抓取」。</p>
+    <button type="button" class="team-btn primary" id="tsOpen">複製陣容文字</button>
+  </div>
+  <div class="team-cat-row"><label class="team-cat-field"><span id="teamCatLabel">隊伍分類</span><select id="teamCatSelect" aria-label="隊伍分類"></select></label></div>
+  <div id="teamsBody" aria-live="polite"></div>
+ </section>
 </div>
 
-<div class="version-badge" aria-label="網站版本">v2026.12.27-7</div>
+<div class="version-badge" aria-label="網站版本">v2026.12.27-8</div>
 
 <div class="info-modal" id="infoModal" hidden role="dialog" aria-modal="true" aria-labelledby="infoTitle">
   <div class="info-card">
     <div class="info-head"><span class="dia" aria-hidden="true">◆</span><span class="info-title" id="infoTitle"></span><button type="button" class="info-close" id="infoClose" aria-label="關閉說明">×</button></div>
     <div class="info-body" id="infoBody"></div>
+  </div>
+</div>
+
+<div class="info-modal" id="pickerModal" hidden role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+  <div class="info-card picker-modal-card">
+    <div class="info-head"><span class="dia" aria-hidden="true">◆</span><span class="info-title" id="pickerTitle"></span><button type="button" class="info-close" id="pickerClose" aria-label="關閉選角">×</button></div>
+    <div class="picker-tools">
+      <input class="picker-search" id="pickerSearch" type="search" aria-label="搜尋角色">
+      <div class="tierchips picker-tierchips" id="pickerTierChips" role="group" aria-label="依評價篩選"></div>
+      <div class="selects picker-selects" id="pickerSelects"></div>
+      <div class="picker-multi" id="pickerMulti" hidden>
+        <span class="picker-multi-status" id="pickerMultiStatus" aria-live="polite"></span>
+        <button type="button" class="team-btn primary" id="pickerDone">完成</button>
+      </div>
+    </div>
+    <div class="info-body">
+      <div class="picker-list" id="pickerList"></div>
+    </div>
+  </div>
+</div>
+
+<div class="info-modal" id="tsModal" hidden role="dialog" aria-modal="true" aria-labelledby="tsTitle">
+  <div class="info-card">
+    <div class="info-head"><span class="dia" aria-hidden="true">◆</span><span class="info-title" id="tsTitle">複製陣容文字</span><button type="button" class="info-close" id="tsClose" aria-label="關閉複製陣容">✕</button></div>
+    <div class="info-body ts-body">
+      <p id="tsHelp"></p>
+      <textarea id="tsText" readonly spellcheck="false" aria-label="陣容文字"></textarea>
+      <div class="ts-row"><button type="button" class="team-btn primary" id="tsCopy">複製整份陣容</button>
+      <span class="team-msg" id="tsMsg" aria-live="polite"></span></div>
+    </div>
   </div>
 </div>
 
@@ -1632,6 +1921,7 @@ function parseRoute(hash){
   else { m = /^#\/(.*)$/.exec(h); rest = m ? m[1] : ""; }
   var cm = /^char\/(.+?)(\/stand)?$/.exec(rest);
   return { lang: lang, view: rest === "list" ? "list" : "card",
+    page: rest === "teams" ? "teams" : "catalog",
     char: cm ? decodeURIComponent(cm[1]) : null, stand: !!(cm && cm[2]) };
 }
 function hashFor(route){
@@ -1641,6 +1931,7 @@ function hashFor(route){
 function routeOfHash(hash){
   var r = parseRoute(hash);
   if(r.char) return "char/" + encodeURIComponent(r.char) + (r.stand ? "/stand" : "");
+  if(r.page === "teams") return "teams";
   return r.view === "list" ? "list" : "";
 }
 var infoKind = null;      /* 說明彈窗目前種類，切語言時重繪 */
@@ -1664,6 +1955,13 @@ function applyStaticLang(){
   q.setAttribute("aria-label", q.placeholder);
   document.querySelector(".controls").setAttribute("aria-label", L("篩選", "Filters"));
   document.getElementById("tierChips").setAttribute("aria-label", L("依評價篩選", "Filter by tier"));
+  document.getElementById("pickerTierChips").setAttribute("aria-label", L("依評價篩選", "Filter by tier"));
+  var pn = document.getElementById("pageNav");
+  pn.setAttribute("aria-label", L("頁面", "Pages"));
+  pn.querySelector('[data-page="catalog"]').textContent = L("圖鑑", "Catalog");
+  pn.querySelector('[data-page="teams"]').textContent = L("隊伍", "Teams");
+  document.getElementById("teamsPage").setAttribute("aria-label", L("隊伍", "Teams"));
+  renderTeamCopy();
   var vt = document.getElementById("viewToggle");
   vt.setAttribute("aria-label", L("顯示模式", "View mode"));
   vt.querySelector('[data-view="card"]').title = L("卡片模式", "Card view");
@@ -1718,6 +2016,7 @@ function setLang(lang, push){
   if(state.chars.length){
     renderStats(); renderTierChips(); renderSelects(); renderGrid();
   }
+  renderTeams();
   if(state.current && !document.getElementById("overlay").hidden){
     var ov = document.getElementById("overlay"), st = ov.scrollTop;
     renderDetail(); markLoadedImages(); ov.scrollTop = st;
@@ -1757,6 +2056,14 @@ var state = {
   /* 顯示模式：card 卡片／list 列表；選擇記在網址 hash（#/list），
      重新整理、分享連結、進詳情再返回都維持，不用外部儲存（公開連結曾被擋） */
   view: parseRoute(location.hash).view,
+  page: parseRoute(location.hash).page, /* catalog 圖鑑／teams 隊伍，hash #/teams */
+  teams: null,      /* 陣容分頁解析結果；null＝尚未抓到或表上沒有陣容分頁 */
+  teamEdit: null,   /* 編輯中 {purpose, names[5]} 草稿，未儲存前不動原資料 */
+  teamMsg: {},      /* 各隊訊息 purpose → {kind, zh, en} */
+  teamAddDraft: "", /* 「其他」新增組輸入草稿，重新渲染不遺失 */
+  teamAddMsg: null, /* 新增組錯誤訊息 {zh, en} */
+  teamCat: "general", /* 隊伍頁目前選的分類 */
+  soloCode: "燃燒", /* 單人突襲目前選的代碼，只顯示該代碼五隊 */
   current: null, tab: "overview", scrollY: 0
 };
 LANG = parseRoute(location.hash).lang;
@@ -3337,6 +3644,7 @@ window.addEventListener("popstate", function(){
     }
   }
   else{
+    if(route.page !== state.page) setPage(route.page, false);
     if(route.view !== state.view){
       state.view = route.view; renderGrid(true);
     }
@@ -4377,6 +4685,7 @@ function applyData(data){
   state.chars.forEach(function(c){ state.byName[c.name]=c; });
   renderStats(); renderTierChips(); renderSelects();
   renderGrid(!state._gridShown); state._gridShown = true; markLoadedImages();
+  renderTeams();
   if(state.current && state.byName[state.current.name]){
     state.current = state.byName[state.current.name];
     renderDetail();
@@ -4436,8 +4745,56 @@ function renderSetup(setInput){
   if(err.getAttribute("data-zh"))
     err.textContent = L(err.getAttribute("data-zh"), err.getAttribute("data-en"));
 }
+
+/* 本地快取：上次成功讀到的試算表資料（含陣容）存 localStorage，開啟先顯示
+   快取、背景抓最新更新並存回；換一張表（sheetId 不同）不套用舊快取。 */
+var SHEET_CACHE_KEY = "nikkeTemplateSheetCacheV1";
+var showingCache = false, lastTeamRows = null, lastSheetData = null;
+function isValidSheetData(data){
+  try{
+    if(!data || !Array.isArray(data.catalog) || !Array.isArray(data.acquired) ||
+       !Array.isArray(data.not_acquired) || !Array.isArray(data.lines)) return false;
+    var catalogCount = data.catalog.filter(function(r){return cell(r,0);}).length;
+    return catalogCount >= 10 && headerMap(data.acquired)["名稱"]!=null &&
+      headerMap(data.not_acquired)["名稱"]!=null &&
+      cell(data.lines[0],0).indexOf("名稱") >= 0;
+  }catch(e){ return false; }
+}
+function readSheetCache(){
+  try{
+    if(!SHEET_ID) return null;
+    var raw = localStorage.getItem(SHEET_CACHE_KEY);
+    if(!raw) return null;
+    var saved = JSON.parse(raw);
+    if(!saved || saved.sheetId !== SHEET_ID || !isValidSheetData(saved.data)) return null;
+    return saved;
+  }catch(e){ return null; }
+}
+function saveSheetCache(data, teamRows){
+  try{
+    if(!SHEET_ID || !data) return;
+    localStorage.setItem(SHEET_CACHE_KEY, JSON.stringify(
+      {sheetId:SHEET_ID, savedAt:Date.now(), data:data, teams:teamRows || null}));
+  }catch(e){}
+}
+function applyCachedOrEmpty(){
+  var saved = readSheetCache();
+  if(saved){
+    lastSheetData = saved.data;
+    lastTeamRows = saved.teams || null;
+    state.teams = parseTeams(saved.teams);
+    showingCache = true;
+    applyData(saved.data);
+  }else{
+    applyData(FALLBACK);
+  }
+}
+
 function clearSheet(){
   SHEET_ID = "";
+  try{ localStorage.removeItem(SHEET_CACHE_KEY); }catch(e){}
+  showingCache = false; lastTeamRows = null; lastSheetData = null;
+  state.teams = null; state.teamEdit = null; state.teamMsg = {};
   updateSheetParam();
   setSetupError("");
   state.q = ""; state.tiers = [];
@@ -4454,16 +4811,18 @@ function loadLive(candidateId){
   if(!targetId){
     setSync("snap", "尚未連結試算表", "No sheet linked yet");
     renderSetup(false);
-    document.getElementById("sheetInput").focus();
+    if(state.page === "catalog") document.getElementById("sheetInput").focus();
     return Promise.resolve();
   }
   var loadBtn = document.getElementById("sheetLoadBtn");
   loadBtn.disabled = true;
   setSetupError("");
-  setSync("", "正在抓最新資料…", "Fetching latest data…");
+  setSync("", showingCache ? "顯示本地快取，正在抓最新資料…" : "正在抓最新資料…",
+    showingCache ? "Showing local cache, fetching latest data…" : "Fetching latest data…");
   return Promise.all([
     fetchSheet("角色清單",0,targetId), fetchSheet("已取得",1,targetId),
-    fetchSheet("未取得",1,targetId), fetchSheet("詞條",2,targetId)
+    fetchSheet("未取得",1,targetId), fetchSheet("詞條",2,targetId),
+    fetchSheet("陣容",1,targetId).catch(function(){ return null; })
   ]).then(function(parts){
     var data = {catalog:parts[0], acquired:parts[1], not_acquired:parts[2], lines:parts[3]};
     var catalogCount = data.catalog.filter(function(r){return cell(r,0);}).length;
@@ -4474,6 +4833,11 @@ function loadLive(candidateId){
     }
     SHEET_ID = targetId;
     updateSheetParam();
+    lastSheetData = data;
+    lastTeamRows = parts[4] || null;
+    state.teams = parseTeams(parts[4]);
+    showingCache = false;
+    saveSheetCache(data, lastTeamRows);
     applyData(data);
     renderSetup(true);
     var route = parseRoute(location.hash);
@@ -4486,9 +4850,11 @@ function loadLive(candidateId){
     setSync("live", "已同步試算表最新資料 "+hh+":"+mm, "Synced with sheet "+hh+":"+mm);
   }).catch(function(){
     setSetupError(
-      "抓不到這張表。請確認連結正確、分享權限是「知道連結的任何人可檢視」，而且分頁名稱是「角色清單／已取得／未取得／詞條」同格式。",
+      "抓不到這張表。請確認連結正確、分享權限是「知道連結的任何人可檢視」，而且分頁名稱是「角色清單／已取得／未取得／詞條」同格式（隊伍另外讀「陣容」分頁，沒有也能先用圖鑑）。",
       "Could not load that sheet. Check the link, set sharing to \u201Canyone with the link can view\u201D, and make sure the tabs are named 角色清單 / 已取得 / 未取得 / 詞條 in the same format.");
-    if(state.chars.length)
+    if(showingCache)
+      setSync("snap", "即時抓取未成功，顯示本地快取", "Live fetch failed; showing local cache");
+    else if(state.chars.length)
       setSync("snap", "抓取失敗，顯示先前資料", "Fetch failed; showing previous data");
     else
       setSync("snap", SHEET_ID ? "抓取失敗，尚未載入資料" : "尚未連結試算表",
@@ -4519,6 +4885,1066 @@ document.addEventListener("error", function(e){
     t.replaceWith(ph);
   }
 }, true);
+
+/* ---------------- 隊伍頁 ----------------
+   資料來自試算表「陣容」分頁：A 用途（只寫每組第一列）、B 名稱，
+   只要填名稱就好：C–U 全部用公式依 B 名稱 XLOOKUP「已取得」
+   （陣容第 X 欄對已取得第 X-1 欄）自動抓；每組 5 列、組間空一列。
+   網站依用途歸類顯示，成員即時資料（頭像／爆裂／代碼／戰力）以
+   已取得／圖鑑為準，備註顯示陣容分頁的長文。
+   範本版存檔走複製貼上：編輯按儲存後跳出整份陣容 TSV，
+   玩家複製貼回自己表「陣容」分頁 A1 存檔，再重新抓取同步。 */
+var TEAM_CATS = [
+  {key:"general", zh:"一般推圖", en:"General",
+   hintZh:"「陣容」分頁加一組、用途含「推圖」就會出現在這裡。",
+   hintEn:"Add a group in the sheet's 陣容 tab with 推圖 in its purpose to show it here."},
+  {key:"boss", zh:"主線 BOSS", en:"Story Boss",
+   hintZh:"「陣容」分頁加一組、用途含「主線」或「BOSS」（例如主線燃燒）就會出現在這裡。",
+   hintEn:"Add a group with 主線 or BOSS in its purpose (e.g. 主線燃燒) to show it here."},
+  {key:"anomaly", zh:"異常個體攔截戰", en:"Anomaly Interception",
+   hintZh:"「陣容」分頁加一組、用途含「異攔」就會出現在這裡。",
+   hintEn:"Add a group with 異攔 in its purpose to show it here."},
+  {key:"tower", zh:"企業塔", en:"Manufacturer Tower",
+   hintZh:"「陣容」分頁加一組、用途含「推塔」就會出現在這裡。",
+   hintEn:"Add a group with 推塔 in its purpose to show it here."},
+  {key:"arena", zh:"競技場", en:"Arena",
+   hintZh:"「陣容」分頁加一組、用途含「競技場」就會出現在這裡。",
+   hintEn:"Add a group with 競技場 in its purpose to show it here."},
+  {key:"solo", zh:"單人突襲", en:"Solo Raid",
+   hintZh:"五種代碼各五隊（單人突襲燃燒1～5／單人突襲水冷1～5／單人突襲風壓1～5／單人突襲電擊1～5／單人突襲鐵甲1～5，共25隊），選代碼顯示該代碼五隊；空隊點「編輯隊伍」選角，儲存後會新增到「陣容」分頁。",
+   hintEn:"Five teams per code (單人突襲燃燒1–5 / 單人突襲水冷1–5 / 單人突襲風壓1–5 / 單人突襲電擊1–5 / 單人突襲鐵甲1–5, 25 teams in all). Pick a code to see its five teams; edit an empty team and save to add it to the 陣容 tab."},
+  {key:"other", zh:"其他", en:"Other",
+   hintZh:"用途不含「推圖／主線／異攔／推塔／競技場／單人突襲」的組會出現在這裡，也可以用上方「新增組」直接加一組。",
+   hintEn:"Groups whose purpose matches none of the other tabs land here. Use Add group above to create one."}
+];
+function teamCatOf(purpose){
+  var p = String(purpose || "");
+  if(/單人突襲/.test(p)) return "solo";
+  if(/推圖|一般/.test(p)) return "general";
+  if(/異攔|異常|攔截/.test(p)) return "anomaly";
+  if(/主線|boss/i.test(p)) return "boss";
+  if(/推塔|企業塔/.test(p) || (/(極樂淨土|米西利斯|泰特拉|朝聖者)/.test(p) && /塔/.test(p)))
+    return "tower";
+  if(/競技場/.test(p)) return "arena";
+  return "other";
+}
+/* 單人突襲：五代碼各五隊共25隊，用途固定「單人突襲＋代碼＋1~5」
+   （全形數字、代碼前後空白或分隔符也認）。試算表還沒有的隊伍先補
+   空位顯示，編輯儲存後整份複製貼回「陣容」A1；取消編輯不
+   移除空位。用途含「單人突襲」但不符合這格式的組照常顯示在下方。 */
+var SOLO_CODES = ["燃燒","水冷","風壓","電擊","鐵甲"];
+function soloTeamInfo(purpose){
+  var m = /^單人突襲[\s\-・]*(燃燒|水冷|風壓|電擊|鐵甲)[\s\-・]*([1-5１-５])\s*$/
+    .exec(String(purpose || "").trim());
+  if(!m) return null;
+  var i = "１２３４５".indexOf(m[2]);
+  return {code:m[1], no:i >= 0 ? i + 1 : parseInt(m[2], 10)};
+}
+function ensureSoloTeams(){
+  if(!state.teams) return;
+  SOLO_CODES.forEach(function(code){
+    for(var no=1; no<=5; no++){
+      var found = state.teams.filter(function(t){
+        var info = soloTeamInfo(t.purpose);
+        return info && info.code===code && info.no===no;
+      })[0];
+      if(found){ found.soloPreset = true; continue; }
+      state.teams.push({purpose:"單人突襲"+code+no, startRow:0,
+        isNew:true, soloPreset:true,
+        members:[0,1,2,3,4].map(function(){ return {name:"", note:""}; })});
+    }
+  });
+}
+function parseTeams(rows){
+  if(!rows || !rows.length) return null;
+  var map = headerMap(rows);
+  var pCol = colOf(map, ["用途"], 0), nCol = colOf(map, ["名稱"], 1),
+      noteCol = colOf(map, ["備註"], 17);
+  var teams = [];
+  for(var i=1;i<rows.length;i++){
+    var purpose = cell(rows[i], pCol);
+    if(!purpose) continue;
+    var members = [];
+    for(var k=0;k<5;k++){
+      var r = rows[i+k];
+      if(k>0 && cell(r, pCol)) break;
+      members.push({name: cell(r, nCol), note: cell(r, noteCol)});
+    }
+    var consumed = members.length;
+    while(members.length<5) members.push({name:"", note:""});
+    /* 無限塔表內保留、隊伍頁不顯示 */
+    if(purpose !== "無限塔")
+      teams.push({purpose: purpose, startRow: i+1, members: members});
+    /* 只跳過這一組實際占的列數：空組在表裡可能只有一列、下一列就是
+       下一組（主線 BOSS 五組、無限塔），固定跳五列會把後面的組吃掉 */
+    i += consumed - 1;
+  }
+  return teams;
+}
+function setPage(page, push){
+  var changed = state.page !== page;
+  state.page = page;
+  var catalogEl = document.getElementById("catalogPage");
+  var teamsEl = document.getElementById("teamsPage");
+  catalogEl.hidden = page !== "catalog";
+  teamsEl.hidden = page !== "teams";
+  /* 圖鑑／隊伍切換平滑過渡：新頁淡入上滑（初次載入不播） */
+  if(changed){
+    var shown = page === "teams" ? teamsEl : catalogEl;
+    shown.classList.remove("page-enter");
+    void shown.offsetWidth; /* 重啟動畫 */
+    shown.classList.add("page-enter");
+    shown.addEventListener("animationend", function h(){
+      shown.classList.remove("page-enter");
+      shown.removeEventListener("animationend", h);
+    });
+  }
+  Array.prototype.forEach.call(
+    document.querySelectorAll("#pageNav [data-page]"), function(b){
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-page")===page));
+    });
+  if(push){
+    var h = hashFor(page==="teams" ? "teams" : state.view==="list" ? "list" : "");
+    history.pushState(null,"",h || location.pathname+location.search);
+    window.scrollTo(0,0);
+  }
+  if(page==="teams") renderTeams();
+}
+/* 企業塔組別標題不顯示「推塔」（極樂淨土推塔→極樂淨土）；
+   只改顯示，表內用途仍用原字串 */
+function teamPurposeLabel(purpose){
+  var p = String(purpose || "");
+  var solo = soloTeamInfo(p);
+  if(solo) return L(solo.code+solo.no, tr(solo.code)+" "+solo.no);
+  return teamCatOf(p)==="tower" ? p.replace(/推塔/g,"").trim() || p : p;
+}
+function teamNames(team){
+  if(state.teamEdit && state.teamEdit.purpose===team.purpose)
+    return state.teamEdit.names;
+  return team.members.map(function(m){ return m.name; });
+}
+/* 隊伍卡頭像左側圖標：代碼／武器／爆裂三個直排，照圖鑑卡左側作法，
+   無框疊圖、hover 顯示名稱；卡下只留名稱與戰力 */
+function teamIconsHtml(ch){
+  var items = [];
+  if(ch.code) items.push('<span class="p-icon" title="'+L("代碼：","Code: ")+esc(tr(ch.code))+'">'+pIconImg(CODE_ICONS[ch.code])+'</span>');
+  if(ch.weapon) items.push('<span class="p-icon" title="'+L("槍種：","Weapon: ")+esc(tr(ch.weapon))+'">'+pIconImg(WEAPON_ICONS[ch.weapon])+'</span>');
+  if(ch.burst){
+    var bs = BURST_SHORT[ch.burst] || ch.burst;
+    if(BURST_ICONS[bs]){
+      items.push('<span class="p-icon" title="'+L("爆裂 ","Burst ")+esc(bs)+'">'+pIconImg(BURST_ICONS[bs])+'</span>');
+    }else{
+      items.push('<span class="p-icon burst '+(BURST_CLS[bs]||"b3")+'" title="'+L("爆裂 ","Burst ")+esc(bs)+'">'+esc(bs)+'</span>');
+    }
+  }
+  var type = (ch.type && TYPE_ICONS[ch.type])
+    ? '<span class="tm-type" aria-hidden="true"><span class="p-icon" title="'+
+      L("類型：","Class: ")+esc(tr(ch.type))+'">'+pIconImg(TYPE_ICONS[ch.type])+'</span></span>'
+    : "";
+  return (items.length ? '<span class="tm-icons" aria-hidden="true">'+items.join("")+'</span>' : "") + type;
+}
+/* 跑馬燈名稱（隊員名稱／隊伍名稱）：放兩份文字，寬度不夠時
+   setupMarquees 加 .marquee 讓兩份接力捲動（第二份 aria-hidden，讀屏只唸一次） */
+function mqHtml(cls, text){
+  return '<span class="'+cls+' mq" title="'+esc(text)+'"><span class="mq-inner">' +
+    '<span class="mq-copy">'+esc(text)+'</span>' +
+    '<span class="mq-copy2" aria-hidden="true">'+esc(text)+'</span>' +
+    '</span></span>';
+}
+var mqMeasureCtx = null;
+function mqTextWidth(el, text){
+  if(!mqMeasureCtx)
+    mqMeasureCtx = document.createElement("canvas").getContext("2d");
+  var cs = getComputedStyle(el);
+  mqMeasureCtx.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
+  return mqMeasureCtx.measureText(text).width;
+}
+function setupMarquees(){
+  /* 隊員名稱只在手機捲（桌機卡寬，省略號就好）；隊伍名稱任何寬度太長都捲 */
+  var sel = "#teamsBody .team-purpose .tp-name" +
+    (window.innerWidth <= 680 ? ", #teamsBody .team-members .tm-name" : "");
+  Array.prototype.forEach.call(document.querySelectorAll(sel), function(el){
+    var copy = el.querySelector(".mq-copy");
+    if(!copy || !el.clientWidth) return;
+    el.classList.remove("marquee");
+    var w = mqTextWidth(el, copy.textContent);
+    if(w > el.clientWidth + 1){
+      var gap = parseFloat(getComputedStyle(el).fontSize) * 2;
+      el.style.setProperty("--mq-shift", (-(w + gap)) + "px");
+      el.style.setProperty("--mq-dur",
+        Math.max(4.5, (w + gap) / 26).toFixed(2) + "s");
+      el.classList.add("marquee");
+    }
+  });
+  if(window.innerWidth > 680)
+    Array.prototype.forEach.call(
+      document.querySelectorAll("#teamsBody .team-members .tm-name.marquee"),
+      function(el){ el.classList.remove("marquee"); });
+}
+var mqResizeTimer = null;
+window.addEventListener("resize", function(){
+  clearTimeout(mqResizeTimer);
+  mqResizeTimer = setTimeout(setupMarquees, 150);
+});
+function teamMemberHtml(team, slot, name, editing){
+  var ch = name ? state.byName[name] : null;
+  var inner;
+  if(ch){
+    inner = '<span class="tm-portrait">' +
+      (displayImg(ch)
+        ? '<img src="'+esc(displayImg(ch))+'"'+(ch.costumeImg && ch.img ? ' data-fallback="'+esc(ch.img)+'"' : "")+
+          ' alt="" loading="lazy" referrerpolicy="no-referrer" data-initial="'+esc(ch.name.charAt(0))+'">'
+        : '<span class="ph" aria-hidden="true">'+esc(ch.name.charAt(0))+'</span>') +
+      '<span class="tm-pos">'+(slot+1)+'</span>' + teamIconsHtml(ch) + '</span>' +
+      '<span class="tm-body">' + mqHtml("tm-name", dispName(ch)) +
+      '<span class="tm-power">'+L("戰力","CP")+'<b>'+fmtPower(ch.mine.power)+'</b></span>' +
+      (!ch.mine.owned
+        ? '<span class="tm-notowned">'+L("未取得","Not owned")+'</span>' : "") +
+      (editing ? '<span class="tm-change">'+L("點按更換","Tap to change")+'</span>' : "") +
+      '</span>';
+  }else{
+    inner = '<span class="tm-portrait tm-empty-portrait">' +
+      '<span class="tm-pos">'+(slot+1)+'</span>' +
+      '<span class="tm-empty-plus" aria-hidden="true">+</span></span>' +
+      '<span class="tm-body">' + mqHtml("tm-name", name || L("空位","Empty")) +
+      (editing ? '<span class="tm-change">'+L("點按選角","Tap to pick")+'</span>'
+               : '<span class="tm-power">'+L("尚未填寫","Not set yet")+'</span>') +
+      '</span>';
+  }
+  var cls = "team-member" + (ch && !ch.mine.owned ? " notowned" : "") + (ch ? "" : " empty") +
+    (editing ? " editable" : "");
+  if(editing){
+    /* 編輯卡用 div（內含減號 button，不能 button 包 button）；
+       點卡片開選角、拖卡片互換、點右上角減號直接清空 */
+    var removeBtn = name
+      ? '<button type="button" class="tm-remove" data-remove-slot="'+slot+'" aria-label="'+
+        esc(L("移除位置 "+(slot+1)+" 的角色","Remove slot "+(slot+1)))+
+        '"><span aria-hidden="true">−</span></button>'
+      : "";
+    return '<div class="'+cls+'" data-slot="'+slot+'" data-purpose="'+
+      esc(team.purpose)+'" tabindex="0" role="button" aria-label="'+
+      esc(L("更換位置 "+(slot+1),"Change slot "+(slot+1)))+'">'+inner+removeBtn+'</div>';
+  }
+  if(ch){
+    var desc = [ch.burst ? L("爆裂 ","Burst ")+(BURST_SHORT[ch.burst]||ch.burst) : "",
+      ch.code ? tr(ch.code) : "", ch.weapon ? tr(ch.weapon) : ""]
+      .filter(Boolean).join("・");
+    return '<button type="button" class="'+cls+'" data-name="'+esc(ch.name)+
+      '" aria-label="'+esc(dispName(ch)+(desc ? "（"+desc+"）" : "")+
+        (!ch.mine.owned ? L("（未取得）"," (not owned)") : ""))+'">'+inner+'</button>';
+  }
+  return '<div class="'+cls+'">'+inner+'</div>';
+}
+/* 名單裡未取得的人數（空位與查無此人不算）；含未取得的隊伍不能用，
+   標題旁警告、卡上標未取得。編輯草稿也算，選到未取得立刻提示 */
+function countNotOwned(names){
+  var n = 0;
+  names.forEach(function(name){
+    var ch = name && state.byName[name];
+    if(ch && !ch.mine.owned) n++;
+  });
+  return n;
+}
+function notOwnedWarnHtml(count){
+  if(!count) return "";
+  return '<span class="team-warn" role="note">' +
+    L("含 "+count+" 名未取得角色，這隊不能用",
+      count+" not-owned — this team can't be used") + '</span>';
+}
+function teamCardHtml(team, sub, opts){
+  opts = opts || {};
+  var editing = !!(state.teamEdit && state.teamEdit.purpose===team.purpose);
+  var names = teamNames(team);
+  var total = 0, hasPower = false;
+  names.forEach(function(n){
+    var ch = n && state.byName[n];
+    if(ch && ch.mine.power!=null){ total += ch.mine.power; hasPower = true; }
+  });
+  var notes = team.members.filter(function(m, i){
+    return m.note && m.name && m.name===names[i];
+  });
+  var msg = state.teamMsg[team.purpose];
+  var newTag = team.isNew ? '<span class="team-cp">'+(team.soloPreset
+      ? L("（未存入試算表）"," (not in sheet yet)")
+      : L("（新組，未儲存）"," (new, unsaved)"))+'</span>' : "";
+  return '<article class="'+(sub ? "team-sub" : "team-card")+
+    (opts.coded ? " team-coded-card" : "")+(editing?" editing":"")+'">' +
+    '<div class="team-head">' +
+    (opts.hideTitle ? newTag
+      : '<h3 class="team-purpose">'+mqHtml("tp-name", teamPurposeLabel(team.purpose))+newTag+'</h3>') +
+    (hasPower ? '<span class="team-cp">'+L("總戰力","Total CP")+'<b>'+
+      fmtPower(total)+'</b></span>' : "") +
+    notOwnedWarnHtml(countNotOwned(names)) +
+    '<span class="sp"></span>' +
+    (editing
+      ? '<button type="button" class="team-btn primary" data-act="save" data-purpose="'+esc(team.purpose)+'">'+L("儲存","Save")+'</button>' +
+        '<button type="button" class="team-btn" data-act="copy" data-purpose="'+esc(team.purpose)+'">'+L("複製名單","Copy list")+'</button>' +
+        '<button type="button" class="team-btn" data-act="cancel" data-purpose="'+esc(team.purpose)+'">'+L("取消","Cancel")+'</button>'
+      : '<button type="button" class="team-btn" data-act="edit" data-purpose="'+esc(team.purpose)+'">'+L("編輯隊伍","Edit team")+'</button>') +
+    '</div>' +
+    '<div class="team-members">' +
+      names.map(function(n,i){ return teamMemberHtml(team,i,n,editing); }).join("") +
+    '</div>' +
+    (editing ? '<p class="team-msg">'+((team.soloPreset && team.isNew) ? L(
+      "這隊還沒存進「陣容」分頁：點空位會開彈窗依序點選 1~5 隻填入位置 1~5（編號不重排，取消的編號由下一隻補上），點已有角色換單隻、拖卡片互換、點右上角減號清空，選好按儲存，會跳出整份陣容文字，複製後貼回你試算表「陣容」分頁的 A1 就存好了（A 欄「"+team.purpose+"」、B 欄五人名單）。按取消只是放棄這次編輯，這隊的位置會保留。只要填名稱就好：C–U 其他欄位會用公式依名稱自動從「已取得」抓，不用跑同步或手動補。",
+      "This team is not in the 陣容 tab yet: tap an empty slot to pick 1–5 characters in order in one dialog, filling slots 1–5 (numbers stay put; the next pick takes a cancelled number). Tap a filled card to change just that one, drag to swap, tap the minus to clear, then Save — the full team text pops up; copy it and paste it back at A1 of the 陣容 tab in your sheet to store it. Cancel only discards this edit; the team slot stays. Only the names need filling in: columns C–U are formulas that pull everything else from 已取得 by name, so no sync or manual fill is needed.")
+      : team.isNew ? L(
+      "這是新組：點空位會開彈窗依序點選 1~5 隻填入位置 1~5（編號不重排，取消的編號由下一隻補上），點已有角色換單隻、拖卡片互換、點右上角減號清空，選好按儲存，會跳出整份陣容文字，複製後貼回你試算表「陣容」分頁的 A1 就存好了（A 欄組名、B 欄五人名單）。按取消會移除這組。只要填名稱就好：C–U 其他欄位會用公式依名稱自動從「已取得」抓，不用跑同步或手動補。",
+      "This is a new group: tap an empty slot to pick 1–5 characters in order in one dialog, filling slots 1–5 (numbers stay put; the next pick takes a cancelled number). Tap a filled card to change just that one, drag to swap, tap the minus to clear, then Save — the full team text pops up; copy it and paste it back at A1 of the 陣容 tab in your sheet to store it. Cancel removes this group. Only the names need filling in: columns C–U are formulas that pull everything else from 已取得 by name, so no sync or manual fill is needed.")
+      : L(
+      "點空位會開彈窗依序點選填入所有空位（照位置順序，編號不重排，取消的編號由下一隻補上），點已有角色換單隻、拖卡片到另一位置互換、點右上角減號清空，改完按儲存，會跳出整份陣容文字，複製後貼回你試算表「陣容」分頁的 A1 就存好了；只要填名稱就好，C–U 其他欄位公式會依名稱自動從「已取得」抓，不用跑同步。",
+      "Tap an empty slot to pick characters in order in one dialog, filling all empty slots in slot order (numbers stay put; the next pick takes a cancelled number). Tap a filled card to change just that one, drag a card onto another slot to swap, or tap the minus at its top-right to clear it, then Save: the full team text pops up — copy it and paste it back at A1 of the 陣容 tab in your sheet to store it. Only the names need filling in — columns C–U are formulas that pull everything else from 已取得 by name, so no sync is needed."))+'</p>' : "") +
+    (msg ? '<p class="team-msg '+msg.kind+'" aria-live="polite">'+esc(L(msg.zh,msg.en))+'</p>' : "") +
+    (notes.length
+      ? '<details class="team-notes"><summary>'+L("隊員備註","Member notes")+
+        '（'+notes.length+'）</summary><dl>' +
+        notes.map(function(m){
+          var ch = state.byName[m.name];
+          return '<div><dt>'+esc(ch ? dispName(ch) : m.name)+'</dt><dd>'+esc(m.note)+'</dd></div>';
+        }).join("") + '</dl></details>'
+      : "") +
+    '</article>';
+}
+/* 特殊競技場 1/2/3（全形數字也認）合併顯示成一組區塊，三隊一起看；
+   只是顯示合併，編輯／儲存仍各隊分開（每段自己的按鈕與 purpose） */
+function specialArenaNo(purpose){
+  var m = /^特殊競技場\s*([1-3１-３])\s*$/.exec(String(purpose || "").trim());
+  if(!m) return 0;
+  var i = "１２３".indexOf(m[1]);
+  return i >= 0 ? i + 1 : parseInt(m[1], 10);
+}
+function specialArenaHtml(teams, hideTitle){
+  var total = 0, hasPower = false, missing = 0;
+  teams.forEach(function(team){
+    missing += countNotOwned(teamNames(team));
+    teamNames(team).forEach(function(n){
+      var ch = n && state.byName[n];
+      if(ch && ch.mine.power!=null){ total += ch.mine.power; hasPower = true; }
+    });
+  });
+  return '<article class="team-card team-combined">' +
+    '<div class="team-head">' +
+    (hideTitle ? "" : '<h3 class="team-purpose">' +
+      L("特殊競技場","Special Arena") + '</h3>') +
+    (hasPower ? '<span class="team-cp">' +
+      L(teams.length+"隊總戰力","Total CP ("+teams.length+" teams)") +
+      '<b>' + fmtPower(total) + '</b></span>' : "") +
+    notOwnedWarnHtml(missing) +
+    '</div>' +
+    teams.map(function(t){ return teamCardHtml(t, true); }).join("") +
+    '</article>';
+}
+/* 競技場同頁分開：新人競技場區塊、特殊競技場區塊（／其他競技場），
+   每區黃豎條＋標題＋隊數分隔；特殊三隊合併成一區塊（不足兩隊不合併），
+   只是顯示分區，編輯／儲存仍各隊分開 */
+function arenaSectionTitle(zh, en, count){
+  return '<h3 class="team-section-title">'+esc(L(zh,en))+
+    '<span class="n">'+count+'</span></h3>';
+}
+function arenaCardsHtml(groups){
+  var specials = groups.filter(function(t){ return specialArenaNo(t.purpose); })
+    .sort(function(a,b){
+      return specialArenaNo(a.purpose) - specialArenaNo(b.purpose); });
+  var rookies = groups.filter(function(t){
+    return !specialArenaNo(t.purpose) && /新人/.test(t.purpose); });
+  var others = groups.filter(function(t){
+    return !specialArenaNo(t.purpose) && !/新人/.test(t.purpose); });
+  var html = "";
+  if(rookies.length)
+    html += arenaSectionTitle("新人競技場","Rookie Arena",rookies.length) +
+      rookies.map(function(t){
+        return teamCardHtml(t, false,
+          String(t.purpose).trim()==="新人競技場" ? {hideTitle:true} : null);
+      }).join("");
+  if(specials.length)
+    html += arenaSectionTitle("特殊競技場","Special Arena",specials.length) +
+      (specials.length >= 2 ? specialArenaHtml(specials, true)
+        : specials.map(function(t){ return teamCardHtml(t); }).join(""));
+  if(others.length)
+    html += arenaSectionTitle("其他競技場","Other Arena",others.length) +
+      others.map(function(t){ return teamCardHtml(t); }).join("");
+  return html;
+}
+/* 單人突襲選中代碼的五隊合併成一區塊（仿特殊競技場）：外框一張卡，
+   標題是代碼（帶圖標）＋五隊總戰力，裡面每隊一段，編輯／儲存分開 */
+function soloCodeBlockHtml(code, teams){
+  var total = 0, hasPower = false, missing = 0;
+  teams.forEach(function(team){
+    missing += countNotOwned(teamNames(team));
+    teamNames(team).forEach(function(n){
+      var ch = n && state.byName[n];
+      if(ch && ch.mine.power!=null){ total += ch.mine.power; hasPower = true; }
+    });
+  });
+  return '<article class="team-card team-combined team-solo-block" style="--code-bar:' +
+    ((typeof CODE_BAR_COLORS!=="undefined" && CODE_BAR_COLORS[code]) || "#f5c400") + '">' +
+    '<div class="team-head"><h3 class="team-purpose">' +
+    pIconImg(CODE_ICONS[code], "team-code-icon") +
+    esc(L(code, tr(code))) + '</h3>' +
+    (hasPower ? '<span class="team-cp">' +
+      L(teams.length+"隊總戰力","Total CP ("+teams.length+" teams)") +
+      '<b>' + fmtPower(total) + '</b></span>' : "") +
+    notOwnedWarnHtml(missing) +
+    '</div>' +
+    teams.map(function(t){ return teamCardHtml(t, true); }).join("") +
+    '</article>';
+}
+function soloCardsHtml(groups){
+  var selected = SOLO_CODES.indexOf(state.soloCode) >= 0
+    ? state.soloCode : SOLO_CODES[0];
+  var selector = '<div class="solo-code-row" role="group" aria-label="' +
+    esc(L("單人突襲代碼","Solo Raid code")) + '">' +
+    SOLO_CODES.map(function(code){
+      return '<button type="button" class="chip" data-solo-code="'+esc(code)+
+        '" aria-pressed="'+String(code===selected)+
+        '" aria-label="'+esc(L(code, tr(code)))+
+        '" title="'+esc(L(code, tr(code)))+'">' +
+        pIconImg(CODE_ICONS[code], "solo-code-icon") + '</button>';
+    }).join("") + '</div>';
+  var codeTeams = groups.filter(function(t){
+      var info = soloTeamInfo(t.purpose);
+      return info && info.code===selected;
+    }).sort(function(a,b){
+      return soloTeamInfo(a.purpose).no - soloTeamInfo(b.purpose).no; });
+  var extras = groups.filter(function(t){ return !soloTeamInfo(t.purpose); });
+  return selector + soloCodeBlockHtml(selected, codeTeams) +
+    extras.map(function(t){ return teamCardHtml(t); }).join("");
+}
+/* 代碼色外標題：標題在卡片外面，豎條與卡片邊框用代碼鮮明色
+   （同競技場黃豎條樣式，豎條換代碼色；鐵甲就是黃色） */
+var CODE_BAR_COLORS = {"燃燒":"#e5484d","水冷":"#2f7fd0","風壓":"#3aa655",
+  "電擊":"#8b5cf6","鐵甲":"#f5c400"};
+function codedTeamHtml(team, code, titleHtml){
+  return '<div class="team-coded" style="--code-bar:'+
+    (CODE_BAR_COLORS[code] || "#f5c400")+'">' +
+    '<h3 class="team-coded-title">' + titleHtml + '</h3>' +
+    teamCardHtml(team, false, {hideTitle:true, coded:true}) + '</div>';
+}
+/* 異攔五隻依克制代碼上色（帶哪個代碼的隊伍就用那個顏色）：
+   鏡像容器電擊、茵狄維利亞燃燒、過激派鐵甲、死神水冷、克拉肯風壓 */
+var ANOMALY_CODES = {"鏡像容器":"電擊","茵狄維利亞":"燃燒",
+  "茵迪維利亞":"燃燒","因迪維利亞":"燃燒","過激派":"鐵甲",
+  "死神":"水冷","收割者":"水冷","克拉肯":"風壓"};
+function anomalyCodeOf(purpose){
+  var p = String(purpose || "");
+  for(var boss in ANOMALY_CODES)
+    if(p.indexOf(boss) >= 0) return {boss:boss, code:ANOMALY_CODES[boss]};
+  return null;
+}
+function anomalyCardsHtml(groups){
+  return groups.map(function(t){
+    var info = anomalyCodeOf(t.purpose);
+    if(!info) return teamCardHtml(t);
+    var title = String(t.purpose || "")
+      .replace(/異常個體攔截戰|異常攔截戰|異攔/g, "").trim() || info.boss;
+    /* 標題只寫 Boss 名稱（「異攔」不顯示），代碼靠豎條與邊框顏色區分 */
+    return codedTeamHtml(t, info.code, esc(title));
+  }).join("");
+}
+/* 主線 BOSS 五組標題只寫代碼（主線燃燒→燃燒），外標題照代碼上色 */
+function bossCodeOf(purpose){
+  var p = String(purpose || "");
+  for(var i=0;i<SOLO_CODES.length;i++)
+    if(p.indexOf(SOLO_CODES[i]) >= 0) return SOLO_CODES[i];
+  return null;
+}
+function bossCardsHtml(groups){
+  return groups.map(function(t){
+    var code = bossCodeOf(t.purpose);
+    if(!code) return teamCardHtml(t);
+    return codedTeamHtml(t, code, esc(L(code, tr(code))));
+  }).join("");
+}
+function renderTeams(){
+  var body = document.getElementById("teamsBody");
+  if(!body) return;
+  var sel = document.getElementById("teamCatSelect");
+  if(sel){
+    document.getElementById("teamCatLabel").textContent =
+      L("隊伍分類","Team category");
+    sel.setAttribute("aria-label", L("隊伍分類","Team category"));
+    sel.innerHTML = TEAM_CATS.map(function(cat){
+      return '<option value="'+cat.key+'"'+
+        (state.teamCat===cat.key ? " selected" : "")+'>'+
+        esc(L(cat.zh,cat.en))+'</option>';
+    }).join("");
+    sel.value = state.teamCat;
+  }
+  if(state.teams == null){
+    body.innerHTML = '<p class="team-empty">'+L(
+      SHEET_ID
+        ? "你的試算表還沒有「陣容」分頁（或還沒讀到）。按上方「複製陣容文字」，在你的表新增一個叫「陣容」的分頁、把文字貼到 A1，再按上方「重新抓取」，隊伍就會出現在這裡。之後在這裡編輯隊伍、按儲存，也會跳出整份陣容文字讓你貼回 A1 存檔。"
+        : "先在圖鑑頁貼上你的試算表連結，隊伍會從你表上的「陣容」分頁讀進來。還沒有「陣容」分頁的話，按上方「複製陣容文字」，在你的表新增「陣容」分頁、貼到 A1，再重新抓取。",
+      SHEET_ID
+        ? "Your sheet has no 陣容 tab yet (or it has not loaded). Tap Copy team text above, add a tab named 陣容 to your sheet, paste the text at A1, then tap Refresh — your teams will appear here. Editing a team here and saving also pops up the full team text to paste back at A1."
+        : "Link your sheet on the Catalog page first; teams are read from its 陣容 tab. If you do not have that tab yet, tap Copy team text above, add a 陣容 tab to your sheet, paste at A1, and refresh.")+'</p>';
+    return;
+  }
+  ensureSoloTeams();
+  var cat = TEAM_CATS.filter(function(c){ return c.key===state.teamCat; })[0] || TEAM_CATS[0];
+  var groups = state.teams.filter(function(t){ return teamCatOf(t.purpose)===cat.key; });
+  body.innerHTML = '<h2 class="team-cat">'+esc(L(cat.zh,cat.en))+
+    '<span class="n">'+groups.length+'</span></h2>' +
+    (cat.key==="other" ? teamAddHtml() : "") +
+    (groups.length
+      ? (cat.key==="arena" ? arenaCardsHtml(groups)
+         : cat.key==="solo" ? soloCardsHtml(groups)
+         : cat.key==="anomaly" ? anomalyCardsHtml(groups)
+         : cat.key==="boss" ? bossCardsHtml(groups)
+         : groups.map(function(t){ return teamCardHtml(t); }).join(""))
+      : '<p class="team-empty">'+esc(L(cat.hintZh,cat.hintEn))+'</p>');
+  markLoadedImages();
+  setupMarquees();
+}
+/* 「其他」分類的新增組表單：輸入組名建空隊伍並直接進編輯 */
+function teamAddHtml(){
+  var msg = state.teamAddMsg;
+  return '<form class="team-add" id="teamAddForm">' +
+    '<label><span>'+L("新增組","Add group")+'</span>' +
+    '<input id="teamAddName" type="text" maxlength="40" autocomplete="off" value="'+
+      esc(state.teamAddDraft || "")+'" placeholder="'+
+      esc(L("輸入組名，例如：公會戰","Group name, e.g. Guild raid"))+'"></label>' +
+    '<button type="submit" class="team-btn primary">'+L("新增組","Add group")+'</button>' +
+    '<p class="team-add-hint">'+L(
+      "新增後直接開彈窗依序點選 1~5 隻填入位置 1~5，儲存後會跳出整份陣容文字，複製貼回你表「陣容」分頁 A1 就存好了。組名含「推圖／主線／異攔／推塔／競技場／單人突襲」會自動歸到對應分類。",
+      "The new group opens a dialog to pick 1–5 characters in order for slots 1–5; saving pops up the full team text to copy and paste back at A1 of your 陣容 tab. Names containing 推圖 / 主線 / 異攔 / 推塔 / 競技場 / 單人突襲 land in that category instead.")+'</p>' +
+    (msg ? '<p class="team-msg err" aria-live="polite">'+esc(L(msg.zh,msg.en))+'</p>' : "") +
+    '</form>';
+}
+function addTeamGroup(rawName){
+  var name = String(rawName || "").trim();
+  function fail(zh,en){ state.teamAddMsg = {zh:zh,en:en}; renderTeams(); }
+  if(!name)
+    return fail("先輸入組名再新增。","Enter a group name first.");
+  if(state.teamEdit)
+    return fail("先儲存或取消正在編輯的隊伍，再新增組。",
+      "Save or cancel the team you are editing before adding a group.");
+  if(name === "無限塔" || (state.teams || []).some(function(t){ return t.purpose===name; })){
+    var soloDup = soloTeamInfo(name);
+    if(soloDup){ state.teamCat = "solo"; state.soloCode = soloDup.code; }
+    return fail("「"+name+"」已經有一組了，換個組名，或直接編輯那一組。",
+      "A group named “"+name+"” already exists — pick another name or edit that group.");
+  }
+  var team = {purpose:name, startRow:0, isNew:true,
+    members:[0,1,2,3,4].map(function(){ return {name:"", note:""}; })};
+  state.teams.push(team);
+  state.teamAddDraft = "";
+  state.teamAddMsg = null;
+  /* 組名含分類關鍵字就跳到該分類，免得新組在「其他」裡消失 */
+  state.teamCat = teamCatOf(name);
+  state.teamEdit = {purpose:name, names:["","","","",""]};
+  delete state.teamMsg[name];
+  renderTeams();
+  var saveBtn = Array.prototype.filter.call(
+    document.querySelectorAll('#teamsBody [data-act="save"]'),
+    function(b){ return b.getAttribute("data-purpose")===name; })[0];
+  if(saveBtn) saveBtn.scrollIntoView({block:"center"});
+  /* 新組直接開多選彈窗，依序點 1~5 隻填入位置 1~5 */
+  openPicker(name, 0);
+}
+/* ---- 複製陣容（範本版存檔方式：整份 TSV 貼回自己表「陣容」A1） ----
+   TSV 只有 A 用途、B 名稱兩欄：表頭一列、每組五列（用途只寫第一列）、
+   組間空一列。玩家表上 C–U 若有公式，貼 A:B 不會動到公式；
+   網站讀取也只看 A/B，備註欄不會被覆蓋。 */
+var TEAM_PRESET = ["推圖暫用",
+  "主線燃燒","主線水冷","主線風壓","主線電擊","主線鐵甲",
+  "異攔鏡像容器","異攔茵狄維利亞","異攔過激派","異攔死神","異攔克拉肯",
+  "極樂淨土推塔","米西利斯推塔","泰特拉推塔","朝聖者推塔",
+  "新人競技場","特殊競技場1","特殊競技場2","特殊競技場3"];
+function presetTeams(){
+  var teams = TEAM_PRESET.map(function(p){
+    return {purpose:p, members:[0,1,2,3,4].map(function(){
+      return {name:"", note:""}; })};
+  });
+  SOLO_CODES.forEach(function(code){
+    for(var no=1; no<=5; no++)
+      teams.push({purpose:"單人突襲"+code+no,
+        members:[0,1,2,3,4].map(function(){ return {name:"", note:""}; })});
+  });
+  return teams;
+}
+/* 目前要複製的整份陣容：表上還沒有陣容（或全空）就給預設組別空成員；
+   有資料就照分類順序輸出全部組別（含單人突襲 25 隊空位與新組） */
+function teamsForCopy(){
+  if(!state.teams || !state.teams.length) return presetTeams();
+  ensureSoloTeams();
+  var order = {};
+  TEAM_CATS.forEach(function(c,i){ order[c.key] = i; });
+  return state.teams.slice().sort(function(a,b){
+    return order[teamCatOf(a.purpose)] - order[teamCatOf(b.purpose)];
+  });
+}
+function teamsTsv(){
+  var lines = ["用途\t名稱"];
+  teamsForCopy().forEach(function(team, gi){
+    if(gi) lines.push("");
+    var names = teamNames(team);
+    for(var k=0;k<5;k++)
+      lines.push((k===0 ? team.purpose : "") + "\t" + (names[k] || ""));
+  });
+  return lines.join("\n");
+}
+function copyText(text, done){
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); }catch(e){}
+    ta.remove(); done();
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(text).then(done, fallback);
+  else fallback();
+}
+function setTeamMsg(purpose, kind, zh, en){
+  state.teamMsg[purpose] = {kind:kind, zh:zh, en:en};
+  renderTeams();
+}
+function renderTeamCopy(){
+  var open = document.getElementById("tsOpen");
+  if(!open) return;
+  open.textContent = L("複製陣容文字","Copy team text");
+  document.getElementById("teamCopyHint").textContent = L(
+    "隊伍存在你試算表的「陣容」分頁。還沒有這個分頁的話，按右邊複製預設陣容文字，在你的表新增「陣容」分頁、貼到 A1，再按上方「重新抓取」。",
+    "Teams live in the 陣容 tab of your sheet. If you do not have that tab yet, copy the preset team text, add a 陣容 tab to your sheet, paste at A1, then tap Refresh above.");
+  document.getElementById("tsTitle").textContent =
+    L("複製陣容文字","Copy team text");
+  document.getElementById("tsClose").setAttribute("aria-label",
+    L("關閉複製陣容","Close copy team text"));
+  document.getElementById("tsCopy").textContent =
+    L("複製整份陣容","Copy all teams");
+  document.getElementById("tsText").setAttribute("aria-label",
+    L("陣容文字","Team text"));
+  document.getElementById("tsHelp").textContent = L(
+    "這是整份陣容（用途＋名稱兩欄）。複製後到你的試算表「陣容」分頁，點 A1 貼上就存好了；貼之前先把 A、B 兩欄舊內容清掉，免得舊組別殘留。貼完回來按上方「重新抓取」確認同步。只要名稱就好，C–U 其他欄位若有公式會依名稱自動從「已取得」抓。",
+    "This is the full team list (purpose + name columns). Copy it, go to the 陣容 tab of your sheet, click A1 and paste to store it. Clear columns A and B first so old groups do not linger, then come back and tap Refresh to confirm. Only names are needed — formulas in columns C–U pull the rest from 已取得 by name.");
+  if(!document.getElementById("tsModal").hidden)
+    document.getElementById("tsText").value = teamsTsv();
+}
+function openTeamCopy(){
+  renderTeamCopy();
+  document.getElementById("tsText").value = teamsTsv();
+  document.getElementById("tsMsg").textContent = "";
+  document.getElementById("tsModal").hidden = false;
+  document.getElementById("tsCopy").focus({preventScroll:true});
+}
+function closeTeamCopy(){
+  document.getElementById("tsModal").hidden = true;
+}
+/* 儲存：先套用到本頁（含本地快取），再跳出整份陣容文字讓玩家貼回表上 */
+function saveTeam(team){
+  var names = state.teamEdit.names.slice();
+  team.members.forEach(function(m,i){ m.name = names[i]; });
+  team.isNew = false;
+  state.teamEdit = null;
+  if(lastSheetData){
+    lastTeamRows = [["用途","名稱"]].concat(teamsTsv().split("\n").slice(1)
+      .map(function(l){ return l.split("\t"); }));
+    saveSheetCache(lastSheetData, lastTeamRows);
+  }
+  setTeamMsg(team.purpose, "ok",
+    "已套用到本頁。把跳出的整份陣容文字複製、貼回你試算表「陣容」分頁的 A1（先清掉 A、B 兩欄舊內容），再按上方「重新抓取」確認，就存好了。沒貼回表上就重新抓取的話，會變回表上的舊隊伍。",
+    "Applied on this page. Copy the full team text that popped up and paste it back at A1 of the 陣容 tab in your sheet (clear columns A and B first), then tap Refresh to confirm. Refreshing before pasting brings back the old teams from your sheet.");
+  openTeamCopy();
+}
+/* ---- 選角彈窗 ----
+   點已有角色：換單隻（原作法）。
+   點空位：多選模式，在同一個彈窗依序點選填入所有空位——
+   編號 1..N 對應空位由小到大的位置順序，卡上黃圈顯示編號；
+   點已選的取消該編號（其他編號不重排），再點新的補上最小的空編號；
+   選滿自動填入關閉，或按「完成」先填入已選的。已在隊伍裡的不能再選。
+   篩選比照圖鑑（評價多選亮暗、代碼／武器／類型／爆裂／企業／部隊下拉，
+   部隊跟企業），與搜尋並用，狀態獨立於圖鑑、每次開啟重置；
+   篩選只縮小清單，已選編號保留（被篩掉的已選者回來時編號還在）。 */
+var pickerCtx = null;
+var pickerFilter = null;
+function freshPickerFilter(){
+  return {tiers: [], filters: {code:"全部", weapon:"全部", type:"全部",
+    burst:"全部", maker:"全部", squad:"全部"}};
+}
+function renderPickerTierChips(){
+  document.getElementById("pickerTierChips").innerHTML =
+    tierChipsHtml(pickerFilter.tiers);
+}
+function renderPickerSelects(){
+  document.getElementById("pickerSelects").innerHTML =
+    filterSelectsHtml(pickerFilter.filters, false);
+}
+function renderPickerFilters(){
+  renderPickerTierChips();
+  renderPickerSelects();
+}
+function openPicker(purpose, slot){
+  var names = state.teamEdit ? state.teamEdit.names : [];
+  var empties = [];
+  names.forEach(function(n,i){ if(!n) empties.push(i); });
+  var multi = !names[slot] && empties.length > 0;
+  pickerCtx = {purpose:purpose, slot:slot, multi:multi,
+    empties: multi ? empties : [],
+    picked: multi ? empties.map(function(){ return ""; }) : []};
+  document.getElementById("pickerTitle").textContent =
+    teamPurposeLabel(purpose) + " · " + (multi
+      ? L("依序填入空位 "+empties.map(function(s){ return s+1; }).join("、"),
+          "Fill empty slots "+empties.map(function(s){ return s+1; }).join(", ")+" in order")
+      : L("位置 "+(slot+1), "Slot "+(slot+1)));
+  document.getElementById("pickerClose").setAttribute("aria-label",
+    L("關閉選角","Close picker"));
+  document.getElementById("pickerMulti").hidden = !multi;
+  updatePickerMultiBar();
+  var q = document.getElementById("pickerSearch");
+  q.value = "";
+  q.placeholder = L("搜尋名稱、暱稱或英文名","Search name, nickname, or English name");
+  q.setAttribute("aria-label", q.placeholder);
+  pickerFilter = freshPickerFilter();
+  renderPickerFilters();
+  renderPickerList("");
+  document.getElementById("pickerModal").hidden = false;
+  q.focus({preventScroll:true});
+}
+function closePicker(){
+  document.getElementById("pickerModal").hidden = true;
+  pickerCtx = null;
+}
+function pickerPickedCount(){
+  return pickerCtx ? pickerCtx.picked.filter(Boolean).length : 0;
+}
+function updatePickerMultiBar(){
+  if(!pickerCtx || !pickerCtx.multi) return;
+  var n = pickerPickedCount(), total = pickerCtx.empties.length;
+  var positions = pickerCtx.empties.map(function(s){ return s+1; }).join("、");
+  document.getElementById("pickerMultiStatus").innerHTML = L(
+    "照編號順序填入空位（位置 "+positions+"），已選 <b>"+n+"／"+total+
+      "</b> 隻；再點一次已選的可以取消（編號不重排，新選的補空編號），選滿自動完成。",
+    "Picks fill the empty slots in number order (slots "+
+      pickerCtx.empties.map(function(s){ return s+1; }).join(", ")+
+      "). Selected <b>"+n+" / "+total+"</b>; tap a selected card again to cancel "+
+      "(numbers stay put, the next pick takes the freed number). Filling all slots finishes automatically.");
+  var done = document.getElementById("pickerDone");
+  done.textContent = L("完成","Done") + (n ? "（"+n+"）" : "");
+  done.disabled = !n;
+}
+/* 多選點選後就地更新卡片編號，不重繪清單（捲動位置與焦點不跳掉） */
+function refreshPickerPicked(){
+  if(!pickerCtx || !pickerCtx.multi) return;
+  Array.prototype.forEach.call(
+    document.querySelectorAll("#pickerList [data-pick]"), function(btn){
+      var idx = pickerCtx.picked.indexOf(btn.getAttribute("data-pick"));
+      btn.classList.toggle("picker-picked", idx >= 0);
+      btn.setAttribute("aria-pressed", String(idx >= 0));
+      var badge = btn.querySelector(".picker-order");
+      if(idx >= 0){
+        if(!badge){
+          badge = document.createElement("span");
+          badge.className = "picker-order";
+          badge.setAttribute("aria-hidden","true");
+          btn.appendChild(badge);
+        }
+        badge.textContent = idx + 1;
+      }else if(badge){
+        badge.remove();
+      }
+    });
+}
+function finishPickerMulti(){
+  if(!pickerCtx || !pickerCtx.multi || !state.teamEdit) return;
+  pickerCtx.picked.forEach(function(name, i){
+    if(name) state.teamEdit.names[pickerCtx.empties[i]] = name;
+  });
+  closePicker();
+  renderTeams();
+}
+function renderPickerList(q){
+  q = String(q||"").trim().toLowerCase();
+  var pf = pickerFilter || freshPickerFilter(), f = pf.filters;
+  var list = state.chars.filter(function(c){
+    if(pf.tiers.length && pf.tiers.indexOf(c.tier)<0) return false;
+    if(f.code!=="全部" && c.code!==f.code) return false;
+    if(f.weapon!=="全部" && c.weapon!==f.weapon) return false;
+    if(f.type!=="全部" && c.type!==f.type) return false;
+    if(f.burst!=="全部" && c.burst!==f.burst) return false;
+    if(f.maker!=="全部" && !makerMatches(c.maker, f.maker)) return false;
+    if(f.squad!=="全部" && c.squad!==f.squad) return false;
+    if(!q) return true;
+    return (c.name+" "+(c.nick||"")+" "+(c.en||"")).toLowerCase().indexOf(q) >= 0;
+  }).sort(function(a,b){
+    if(a.mine.owned !== b.mine.owned) return a.mine.owned ? -1 : 1;
+    var pa=a.mine.power, pb=b.mine.power;
+    if(pa==null && pb==null) return a.idx-b.idx;
+    if(pa==null) return 1;
+    if(pb==null) return -1;
+    return (pb-pa) || (a.idx-b.idx);
+  }).slice(0,80);
+  var curName = (pickerCtx && state.teamEdit)
+    ? state.teamEdit.names[pickerCtx.slot] : "";
+  var multi = !!(pickerCtx && pickerCtx.multi);
+  var teamNamesNow = state.teamEdit ? state.teamEdit.names : [];
+  document.getElementById("pickerList").innerHTML =
+    (multi ? "" :
+    '<button type="button" class="team-member empty picker-card" data-pick="">' +
+      '<span class="tm-portrait tm-empty-portrait">' +
+      '<span class="tm-empty-plus" aria-hidden="true">×</span></span>' +
+      '<span class="tm-body"><span class="tm-name picker-clear-name">'+
+      L("清空這個位置","Clear this slot")+'</span></span></button>') +
+    list.map(function(c){
+      var bs = BURST_SHORT[c.burst] || c.burst;
+      var pickIdx = multi ? pickerCtx.picked.indexOf(c.name) : -1;
+      var inTeam = multi && pickIdx < 0 && teamNamesNow.indexOf(c.name) >= 0;
+      return '<button type="button" class="team-member picker-card'+
+        (c.mine.owned ? "" : " notowned")+
+        (!multi && c.name===curName ? " picker-current" : "")+
+        (pickIdx >= 0 ? " picker-picked" : "")+
+        (inTeam ? " picker-inteam" : "")+
+        '" data-pick="'+esc(c.name)+'"'+
+        (multi ? ' aria-pressed="'+String(pickIdx >= 0)+'"' : "")+
+        (inTeam ? " disabled" : "")+
+        ' aria-label="'+esc(dispName(c)+
+          (inTeam ? L("（已在隊伍）"," (already in team)") : ""))+'">' +
+        (pickIdx >= 0
+          ? '<span class="picker-order" aria-hidden="true">'+(pickIdx+1)+'</span>'
+          : "") +
+        '<span class="tm-portrait">' +
+        (displayImg(c)
+          ? '<img src="'+esc(displayImg(c))+'"'+(c.costumeImg && c.img ? ' data-fallback="'+esc(c.img)+'"' : "")+
+            ' alt="" loading="lazy" referrerpolicy="no-referrer" data-initial="'+esc(c.name.charAt(0))+'">'
+          : '<span class="ph" aria-hidden="true">'+esc(c.name.charAt(0))+'</span>') +
+        '</span>' +
+        '<span class="tm-body"><span class="tm-name" title="'+esc(dispName(c))+'">'+
+        esc(dispName(c))+'</span>' +
+        '<span class="tm-meta">' +
+          (c.burst ? '<span class="tag">'+iconImg(BURST_ICONS[bs])+
+            esc(L("爆裂 ","Burst ")+bs)+'</span>' : "") +
+          (c.code ? codeTag(c.code) : "") +
+        '</span>' +
+        (c.mine.power!=null
+          ? '<span class="tm-power">'+L("戰力","CP")+'<b>'+fmtPower(c.mine.power)+'</b></span>'
+          : "") +
+        (inTeam
+          ? '<span class="picker-inteam-tag">'+L("已在隊伍","In team")+'</span>'
+          : "") +
+        '</span></button>';
+    }).join("") +
+    (list.length ? "" : '<p class="team-empty picker-none">'+
+      L("沒有符合的角色。","No matching characters.")+'</p>');
+  markLoadedImages();
+}
+document.getElementById("pageNav").addEventListener("click", function(e){
+  var btn = e.target.closest("[data-page]"); if(!btn) return;
+  if(btn.getAttribute("data-page") !== state.page)
+    setPage(btn.getAttribute("data-page"), true);
+});
+document.getElementById("teamsBody").addEventListener("submit", function(e){
+  if(e.target.id !== "teamAddForm") return;
+  e.preventDefault();
+  var input = document.getElementById("teamAddName");
+  addTeamGroup(input ? input.value : "");
+});
+document.getElementById("teamsBody").addEventListener("input", function(e){
+  if(e.target.id === "teamAddName") state.teamAddDraft = e.target.value;
+});
+document.getElementById("teamCatSelect").addEventListener("change", function(e){
+  var key = e.target.value;
+  if(key !== state.teamCat){ state.teamCat = key; renderTeams(); }
+});
+/* 編輯隊伍拖拉互換：滑鼠／觸控／觸控筆共用 Pointer Events；
+   拖過門檻才算拖拉（跟著指標的複製卡＋目標格亮框），放開在另一位置就互換；
+   拖拉後緊接的 click 要擋掉，才不會誤開選角。減號按鈕不啟動拖拉 */
+var teamDrag = null, teamDragSuppressUntil = 0;
+function endTeamDragVisual(){
+  if(!teamDrag) return;
+  if(teamDrag.ghost) teamDrag.ghost.remove();
+  if(teamDrag.card) teamDrag.card.classList.remove("drag-source");
+  if(teamDrag.over) teamDrag.over.classList.remove("drag-over");
+}
+document.getElementById("teamsBody").addEventListener("pointerdown", function(e){
+  if(!state.teamEdit) return;
+  if(e.pointerType === "mouse" && e.button !== 0) return;
+  if(e.target.closest("[data-remove-slot]")) return;
+  var card = e.target.closest("[data-slot]");
+  if(!card) return;
+  teamDrag = {slot:parseInt(card.getAttribute("data-slot"),10),
+    purpose:card.getAttribute("data-purpose"), card:card,
+    x:e.clientX, y:e.clientY, pointerId:e.pointerId,
+    active:false, ghost:null, over:null, dx:0, dy:0};
+});
+window.addEventListener("pointermove", function(e){
+  if(!teamDrag || e.pointerId !== teamDrag.pointerId) return;
+  if(!teamDrag.active){
+    if(Math.hypot(e.clientX-teamDrag.x, e.clientY-teamDrag.y) < 8) return;
+    teamDrag.active = true;
+    var rect = teamDrag.card.getBoundingClientRect();
+    teamDrag.dx = teamDrag.x - rect.left;
+    teamDrag.dy = teamDrag.y - rect.top;
+    var ghost = teamDrag.card.cloneNode(true);
+    ghost.classList.add("tm-drag-ghost");
+    ghost.removeAttribute("data-slot");
+    ghost.removeAttribute("tabindex");
+    ghost.style.width = rect.width+"px";
+    document.body.appendChild(ghost);
+    teamDrag.ghost = ghost;
+    teamDrag.card.classList.add("drag-source");
+  }
+  e.preventDefault();
+  teamDrag.ghost.style.transform = "translate("+
+    (e.clientX-teamDrag.dx)+"px,"+(e.clientY-teamDrag.dy)+"px)";
+  var under = document.elementFromPoint(e.clientX, e.clientY);
+  var over = (under && under.closest) ? under.closest("[data-slot]") : null;
+  if(over && over.getAttribute("data-purpose") !== teamDrag.purpose) over = null;
+  if(teamDrag.over !== over){
+    if(teamDrag.over) teamDrag.over.classList.remove("drag-over");
+    teamDrag.over = over;
+    if(over && parseInt(over.getAttribute("data-slot"),10) !== teamDrag.slot)
+      over.classList.add("drag-over");
+  }
+}, {passive:false});
+window.addEventListener("pointerup", function(e){
+  if(!teamDrag || e.pointerId !== teamDrag.pointerId) return;
+  var drag = teamDrag;
+  if(!drag.active){ teamDrag = null; return; }
+  teamDragSuppressUntil = Date.now() + 400;
+  var over = drag.over;
+  endTeamDragVisual();
+  teamDrag = null;
+  if(over && state.teamEdit && state.teamEdit.purpose === drag.purpose){
+    var to = parseInt(over.getAttribute("data-slot"),10);
+    if(to !== drag.slot){
+      var names = state.teamEdit.names, tmp = names[drag.slot];
+      names[drag.slot] = names[to];
+      names[to] = tmp;
+      renderTeams();
+    }
+  }
+});
+window.addEventListener("pointercancel", function(e){
+  if(!teamDrag || e.pointerId !== teamDrag.pointerId) return;
+  if(teamDrag.active) teamDragSuppressUntil = Date.now() + 400;
+  endTeamDragVisual();
+  teamDrag = null;
+});
+document.getElementById("teamsBody").addEventListener("dragstart", function(e){
+  if(state.teamEdit) e.preventDefault();
+});
+/* 編輯卡是 div：鍵盤 Enter／空白開選角（減號是真 button，不走這裡） */
+document.getElementById("teamsBody").addEventListener("keydown", function(e){
+  if(e.key !== "Enter" && e.key !== " ") return;
+  var card = e.target.closest ? e.target.closest("[data-slot]") : null;
+  if(!card || e.target !== card || !state.teamEdit) return;
+  e.preventDefault();
+  openPicker(card.getAttribute("data-purpose"),
+    parseInt(card.getAttribute("data-slot"),10));
+});
+document.getElementById("teamsBody").addEventListener("click", function(e){
+  if(Date.now() < teamDragSuppressUntil) return;
+  var soloBtn = e.target.closest("[data-solo-code]");
+  if(soloBtn){
+    state.soloCode = soloBtn.getAttribute("data-solo-code");
+    renderTeams();
+    return;
+  }
+  var removeBtn = e.target.closest("[data-remove-slot]");
+  if(removeBtn && state.teamEdit){
+    state.teamEdit.names[parseInt(removeBtn.getAttribute("data-remove-slot"),10)] = "";
+    renderTeams();
+    return;
+  }
+  var slotBtn = e.target.closest("[data-slot]");
+  if(slotBtn && state.teamEdit){
+    openPicker(slotBtn.getAttribute("data-purpose"),
+      parseInt(slotBtn.getAttribute("data-slot"),10));
+    return;
+  }
+  var actBtn = e.target.closest("[data-act]");
+  if(actBtn){
+    var purpose = actBtn.getAttribute("data-purpose");
+    var team = (state.teams||[]).filter(function(t){ return t.purpose===purpose; })[0];
+    if(!team) return;
+    var act = actBtn.getAttribute("data-act");
+    if(act==="edit"){
+      state.teamEdit = {purpose:purpose,
+        names: team.members.map(function(m){ return m.name; })};
+      delete state.teamMsg[purpose];
+      renderTeams();
+      /* 整隊沒角色：直接開多選彈窗依序點 1~5 隻 */
+      if(state.teamEdit.names.every(function(n){ return !n; }))
+        openPicker(purpose, 0);
+    }else if(act==="cancel"){
+      state.teamEdit = null;
+      if(team.isNew && !team.soloPreset){
+        /* 還沒儲存的新組取消就整組移除，回到「其他」；
+           單人突襲固定隊位取消只放棄編輯，空位保留 */
+        state.teams = state.teams.filter(function(t){ return t!==team; });
+        delete state.teamMsg[purpose];
+        state.teamCat = "other";
+      }
+      renderTeams();
+    }else if(act==="copy"){
+      copyText(state.teamEdit.names.join("\n"), function(){
+        if(team.isNew){
+          setTeamMsg(purpose, "ok",
+            "已複製五人名單。手動新增的話，在「陣容」分頁尾端空一列、A 欄寫組名「"+purpose+"」，再把名單貼到同一列起的 B 欄五列。",
+            "Copied the five names. To add manually, leave a blank row at the end of 陣容, write “"+purpose+"” in column A, then paste the names into column B for five rows starting on that row.");
+        }else{
+          setTeamMsg(purpose, "ok",
+            "已複製五人名單，貼到「陣容」分頁這一組的 B 欄即可。",
+            "Copied the five names; paste them into column B of this group in the 陣容 tab.");
+        }
+      });
+    }else if(act==="save"){
+      saveTeam(team);
+    }
+    return;
+  }
+  var card = e.target.closest("[data-name]");
+  if(card) openDetail(card.getAttribute("data-name"));
+});
+document.getElementById("pickerSearch").addEventListener("input", function(e){
+  renderPickerList(e.target.value);
+});
+document.getElementById("pickerList").addEventListener("click", function(e){
+  var btn = e.target.closest("[data-pick]");
+  if(!btn || btn.disabled || !pickerCtx || !state.teamEdit) return;
+  var name = btn.getAttribute("data-pick");
+  if(!pickerCtx.multi){
+    state.teamEdit.names[pickerCtx.slot] = name;
+    closePicker();
+    renderTeams();
+    return;
+  }
+  if(!name) return;
+  var idx = pickerCtx.picked.indexOf(name);
+  if(idx >= 0){
+    /* 取消只空出這個編號，其他編號不重排 */
+    pickerCtx.picked[idx] = "";
+  }else{
+    var free = pickerCtx.picked.indexOf("");
+    if(free < 0) return;
+    pickerCtx.picked[free] = name;
+  }
+  refreshPickerPicked();
+  updatePickerMultiBar();
+  if(pickerPickedCount() === pickerCtx.empties.length) finishPickerMulti();
+});
+document.getElementById("pickerDone").addEventListener("click", finishPickerMulti);
+document.getElementById("pickerClose").addEventListener("click", closePicker);
+document.getElementById("pickerModal").addEventListener("click", function(e){
+  if(e.target.id==="pickerModal") closePicker();
+});
+document.addEventListener("keydown", function(e){
+  if(e.key!=="Escape") return;
+  if(!document.getElementById("pickerModal").hidden) closePicker();
+  else if(!document.getElementById("tsModal").hidden) closeTeamCopy();
+});
+document.getElementById("tsOpen").addEventListener("click", openTeamCopy);
+document.getElementById("tsClose").addEventListener("click", closeTeamCopy);
+document.getElementById("tsModal").addEventListener("click", function(e){
+  if(e.target.id==="tsModal") closeTeamCopy();
+});
+document.getElementById("tsCopy").addEventListener("click", function(){
+  copyText(document.getElementById("tsText").value, function(){
+    document.getElementById("tsMsg").textContent = L(
+      "已複製。去你的試算表「陣容」分頁點 A1 貼上（先清掉 A、B 兩欄舊內容），貼完回來按「重新抓取」。",
+      "Copied. Paste at A1 of the 陣容 tab in your sheet (clear columns A and B first), then come back and tap Refresh.");
+  });
+});
 
 /* ---------------- events / init ---------------- */
 document.getElementById("search").addEventListener("input", function(e){
@@ -4664,7 +6090,10 @@ document.getElementById("resultLine").addEventListener("click", function(e){
   document.getElementById("search").value="";
   renderTierChips(); renderSelects(); renderGrid(true);
 });
-document.getElementById("refreshBtn").addEventListener("click", function(){ loadLive(); });
+document.getElementById("refreshBtn").addEventListener("click", function(){
+  if(!SHEET_ID && state.page !== "catalog") setPage("catalog", true);
+  loadLive();
+});
 document.getElementById("setupForm").addEventListener("submit", function(e){
   e.preventDefault();
   var id = parseSheetId(document.getElementById("sheetInput").value);
@@ -4678,8 +6107,9 @@ document.getElementById("setupForm").addEventListener("submit", function(e){
 document.getElementById("sheetClearBtn").addEventListener("click", clearSheet);
 
 applyStaticLang();
-applyData(FALLBACK);
+applyCachedOrEmpty();
 renderSetup(true);
+setPage(state.page, false);
 var initRoute = parseRoute(location.hash);
 if(initRoute.char){
   openDetail(initRoute.char);
