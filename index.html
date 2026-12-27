@@ -1079,7 +1079,10 @@ html[lang="en"] .card-skill .lb{width:36px}
 .boss-src{margin:10px 0 2px;font-size:12.5px;color:var(--muted)}
 .boss-src a{min-height:32px;display:inline-flex;align-items:center}
 .team-card.team-coded-card.editing{border-color:var(--accent)}
-.team-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+/* 按鈕統一靠右：卡內沒標題的隊伍（新人競技場、代碼卡）沒有標題
+   把按鈕推到右邊，靠 justify-content 讓編輯／儲存等按鈕一律貼右，
+   有標題時標題 flex:1 佔滿左邊，排法不變 */
+.team-head{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .team-purpose{font-size:17px;font-weight:900;margin:0;flex:1 1 0;min-width:0;
   display:flex;align-items:center;gap:6px}
 .team-purpose .tp-name{flex:1 1 auto;min-width:0}
@@ -1341,7 +1344,7 @@ body.no-data .controls,body.no-data .listbar,body.no-data #grid{display:none}
  </section>
 </div>
 
-<div class="version-badge" aria-label="網站版本">v2026.12.27-10</div>
+<div class="version-badge" aria-label="網站版本">v2026.12.27-11</div>
 
 <div class="info-modal" id="infoModal" hidden role="dialog" aria-modal="true" aria-labelledby="infoTitle">
   <div class="info-card">
@@ -2417,8 +2420,8 @@ function makerOptions(){
 }
 /* 部隊選項跟著企業篩選走：選了企業就只列含該企業妮姬的部隊
    （超標準照 makerMatch 同時算原企業與朝聖者）；企業選「全部」列全部部隊 */
-function squadOptions(){
-  var sel = state.filters.maker, seen = {}, out = [];
+function squadOptions(makerSel){
+  var sel = makerSel==null ? state.filters.maker : makerSel, seen = {}, out = [];
   state.chars.forEach(function(c){
     if(!c.squad || seen[c.squad]) return;
     if(sel!=="全部" && !makerMatch(c.maker, sel)) return;
@@ -2427,13 +2430,6 @@ function squadOptions(){
   out.sort(function(a,b){
     return LANG==="en" ? tr(a).localeCompare(tr(b),"en") : a.localeCompare(b,"zh-Hant"); });
   return out;
-}
-/* 已選部隊不在目前企業的部隊清單裡就清除（回「全部」）；回傳目前清單 */
-function pruneSquad(squads){
-  if(state.chars.length && state.filters.squad!=="全部" &&
-     squads.indexOf(state.filters.squad)<0)
-    state.filters.squad = "全部";
-  return squads;
 }
 function renderStats(){
   var owned = state.chars.filter(function(c){return c.mine.owned;}).length;
@@ -2447,43 +2443,59 @@ function renderStats(){
     (topPower!=null
       ? '<div class="stat"><b>'+fmtPower(topPower)+'</b><span>'+L("最高戰力","Highest CP")+'</span></div>' : "");
 }
-function renderTierChips(){
+/* 評價膠囊列 HTML（圖鑑與選角彈窗共用）：tiers 是該處自己的多選陣列，
+   空陣列＝全部，選中亮、未選中變暗（.tierchips CSS） */
+function tierChipsHtml(tiers){
   var counts = {};
   state.chars.forEach(function(c){ counts[c.tier]=(counts[c.tier]||0)+1; });
-  var html = '<button type="button" class="chip" data-tier="全部" aria-pressed="'+(state.tiers.length===0)+'">'+L("全部","All")+'<span class="n">'+state.chars.length+'</span></button>';
+  var html = '<button type="button" class="chip" data-tier="全部" aria-pressed="'+(tiers.length===0)+'">'+L("全部","All")+'<span class="n">'+state.chars.length+'</span></button>';
   TIERS.forEach(function(t){
     if(!counts[t]) return;
-    html += '<button type="button" class="chip sheet"'+sheetStyle(t)+' data-tier="'+esc(t)+'" aria-pressed="'+(state.tiers.indexOf(t)>=0)+'">'+esc(tr(t))+'<span class="n">'+counts[t]+'</span></button>';
+    html += '<button type="button" class="chip sheet"'+sheetStyle(t)+' data-tier="'+esc(t)+'" aria-pressed="'+(tiers.indexOf(t)>=0)+'">'+esc(tr(t))+'<span class="n">'+counts[t]+'</span></button>';
   });
-  document.getElementById("tierChips").innerHTML = html;
+  return html;
 }
-function renderSelects(){
+function renderTierChips(){
+  document.getElementById("tierChips").innerHTML = tierChipsHtml(state.tiers);
+}
+/* 篩選下拉列 HTML（圖鑑與選角彈窗共用）：filters 是該處自己的篩選物件，
+   部隊選項跟著該處的企業篩選；includeOwned 只有圖鑑有取得狀態 */
+function filterSelectsHtml(filters, includeOwned){
+  var squads = squadOptions(filters.maker);
+  /* 企業改了、已選部隊不在新清單裡：清掉部隊篩選（回到全部） */
+  if(state.chars.length && filters.squad!=="全部" &&
+     squads.indexOf(filters.squad)<0)
+    filters.squad = "全部";
   var defs = [
     ["code",L("代碼","Code"),distinct("code")],
     ["weapon",L("武器","Weapon"),distinct("weapon")],
     ["type",L("類型","Class"),distinct("type")],
     ["burst",L("爆裂階段","Burst Stage"),distinct("burst")],
     ["maker",L("企業","Manufacturer"),makerOptions()],
-    ["squad",L("部隊","Squad"),pruneSquad(squadOptions())],
-    ["owned",L("取得狀態","Ownership"),["已取得","未取得"]]
+    ["squad",L("部隊","Squad"),squads]
   ];
-  var html = defs.map(function(d){
+  if(includeOwned)
+    defs.push(["owned",L("取得狀態","Ownership"),["已取得","未取得"]]);
+  return defs.map(function(d){
     var styleOf = d[0]==="owned" ? ownedStyle : sheetStyle;
     var opts = ["全部"].concat(d[2]).map(function(v){
       /* 選項底色走 optionStyle：「全部」固定中性灰、不隨選中有色選項變色；
          收起的下拉框選「全部」仍維持面板底色（下方 styleOf 不含灰） */
       var optStyle = optionStyle(v, d[0]==="owned" ? OWNED_COLORS : SHEET_COLORS);
-      return '<option value="'+esc(v)+'"'+optStyle+(state.filters[d[0]]===v?" selected":"")+'>'+esc(tr(v))+'</option>';
+      return '<option value="'+esc(v)+'"'+optStyle+(filters[d[0]]===v?" selected":"")+'>'+esc(tr(v))+'</option>';
     }).join("");
     var preview = "";
     /* 只有代碼下拉旁顯示圖標；武器／企業／部隊只留文字，不顯示 Logo */
     if(d[0]==="code"){
-      var iu = CODE_ICONS[state.filters[d[0]]];
+      var iu = CODE_ICONS[filters[d[0]]];
       preview = '<img class="sel-icon" alt="" aria-hidden="true" referrerpolicy="no-referrer"'+
         (iu ? ' src="'+esc(iu)+'"' : ' hidden')+'>';
     }
-    return '<label>'+d[1]+'<span class="sel-wrap">'+preview+'<select data-filter="'+d[0]+'" aria-label="'+d[1]+'"'+styleOf(state.filters[d[0]])+'>'+opts+'</select></span></label>';
+    return '<label>'+d[1]+'<span class="sel-wrap">'+preview+'<select data-filter="'+d[0]+'" aria-label="'+d[1]+'"'+styleOf(filters[d[0]])+'>'+opts+'</select></span></label>';
   }).join("");
+}
+function renderSelects(){
+  var html = filterSelectsHtml(state.filters, true);
   var dirLabel = state.sortDir==="desc"
     ? L("目前為降序，點按切換為升序","Descending; tap for ascending")
     : L("目前為升序，點按切換為降序","Ascending; tap for descending");
@@ -5782,7 +5794,7 @@ function renderPickerList(q){
     if(f.weapon!=="全部" && c.weapon!==f.weapon) return false;
     if(f.type!=="全部" && c.type!==f.type) return false;
     if(f.burst!=="全部" && c.burst!==f.burst) return false;
-    if(f.maker!=="全部" && !makerMatches(c.maker, f.maker)) return false;
+    if(f.maker!=="全部" && !makerMatch(c.maker, f.maker)) return false;
     if(f.squad!=="全部" && c.squad!==f.squad) return false;
     if(!q) return true;
     return (c.name+" "+(c.nick||"")+" "+(c.en||"")).toLowerCase().indexOf(q) >= 0;
@@ -6070,39 +6082,52 @@ document.getElementById("tsCopy").addEventListener("click", function(){
 document.getElementById("search").addEventListener("input", function(e){
   state.q = e.target.value; renderGrid();
 });
-/* 評價膠囊列：觸控原生左右滑；滑鼠／觸控筆可按住拖拉，拖過門檻就不觸發篩選點擊 */
-var tierChipsEl = document.getElementById("tierChips");
-var tierDrag = null, tierDragged = false;
-tierChipsEl.addEventListener("pointerdown", function(e){
-  if(e.pointerType === "touch" || e.button !== 0) return;
-  tierDrag = {x:e.clientX, left:tierChipsEl.scrollLeft};
-  tierDragged = false;
-});
-window.addEventListener("pointermove", function(e){
-  if(!tierDrag) return;
-  var dx = e.clientX - tierDrag.x;
-  if(Math.abs(dx) > 4){ tierDragged = true; tierChipsEl.classList.add("dragging"); }
-  if(tierDragged) tierChipsEl.scrollLeft = tierDrag.left - dx;
-});
-function endTierDrag(){
-  if(!tierDrag) return;
-  tierDrag = null;
-  tierChipsEl.classList.remove("dragging");
-  if(tierDragged) setTimeout(function(){ tierDragged = false; }, 0);
-}
-window.addEventListener("pointerup", endTierDrag);
-window.addEventListener("pointercancel", endTierDrag);
-tierChipsEl.addEventListener("click", function(e){
-  if(tierDragged){ tierDragged = false; return; }
-  var btn = e.target.closest("[data-tier]"); if(!btn) return;
-  var t = btn.getAttribute("data-tier");
-  if(t==="全部"){ state.tiers = []; }
-  else{
-    var i = state.tiers.indexOf(t);
-    if(i>=0) state.tiers.splice(i,1); else state.tiers.push(t);
+/* 評價膠囊列（圖鑑與選角彈窗共用）：觸控原生左右滑；滑鼠／觸控筆可按住
+   拖拉，拖過門檻就不觸發篩選點擊。holder 是持有 tiers 陣列的物件
+   （圖鑑 state／彈窗 pickerFilter），多選切換、點「全部」清除 */
+function bindTierChips(el, getHolder, after){
+  var drag = null, dragged = false;
+  el.addEventListener("pointerdown", function(e){
+    if(e.pointerType === "touch" || e.button !== 0) return;
+    drag = {x:e.clientX, left:el.scrollLeft};
+    dragged = false;
+  });
+  window.addEventListener("pointermove", function(e){
+    if(!drag) return;
+    var dx = e.clientX - drag.x;
+    if(Math.abs(dx) > 4){ dragged = true; el.classList.add("dragging"); }
+    if(dragged) el.scrollLeft = drag.left - dx;
+  });
+  function endDrag(){
+    if(!drag) return;
+    drag = null;
+    el.classList.remove("dragging");
+    if(dragged) setTimeout(function(){ dragged = false; }, 0);
   }
-  renderTierChips(); renderGrid(true);
-});
+  window.addEventListener("pointerup", endDrag);
+  window.addEventListener("pointercancel", endDrag);
+  el.addEventListener("click", function(e){
+    if(dragged){ dragged = false; return; }
+    var btn = e.target.closest("[data-tier]"); if(!btn) return;
+    var holder = getHolder(); if(!holder) return;
+    var t = btn.getAttribute("data-tier");
+    if(t==="全部"){ holder.tiers = []; }
+    else{
+      var i = holder.tiers.indexOf(t);
+      if(i>=0) holder.tiers.splice(i,1); else holder.tiers.push(t);
+    }
+    after();
+  });
+}
+bindTierChips(document.getElementById("tierChips"),
+  function(){ return state; },
+  function(){ renderTierChips(); renderGrid(true); });
+bindTierChips(document.getElementById("pickerTierChips"),
+  function(){ return pickerFilter; },
+  function(){
+    renderPickerTierChips();
+    renderPickerList(document.getElementById("pickerSearch").value);
+  });
 document.getElementById("selects").addEventListener("click", function(e){
   var btn = e.target.closest("#sortDirBtn"); if(!btn) return;
   state.sortDir = state.sortDir==="desc" ? "asc" : "desc";
@@ -6114,11 +6139,16 @@ document.getElementById("selects").addEventListener("click", function(e){
   btn.setAttribute("title", label);
   renderGrid(true);
 });
-document.getElementById("selects").addEventListener("change", function(e){
-  if(e.target.id==="sortSel"){ state.sort = e.target.value; renderGrid(true); return; }
-  var key = e.target.getAttribute("data-filter");
-  if(key){
-    state.filters[key] = e.target.value;
+/* 篩選下拉變更（圖鑑與選角彈窗共用）：寫回該處 filters、同步底色與
+   代碼圖標；企業變更時部隊清單跟著縮減，已選部隊失效就清除，
+   只重建同一列的部隊下拉、不動其他下拉與焦點 */
+function bindFilterSelects(container, getFilters, after){
+  container.addEventListener("change", function(e){
+    if(e.target.id==="sortSel"){ state.sort = e.target.value; renderGrid(true); return; }
+    var key = e.target.getAttribute("data-filter");
+    if(!key) return;
+    var filters = getFilters(); if(!filters) return;
+    filters[key] = e.target.value;
     var c = (key==="owned" ? OWNED_COLORS : SHEET_COLORS)[e.target.value];
     e.target.style.background = c ? c[0] : "";
     e.target.style.color = c ? c[1] : "";
@@ -6131,19 +6161,29 @@ document.getElementById("selects").addEventListener("change", function(e){
       }
     }
     if(key==="maker"){
-      /* 部隊清單跟著企業縮減；已選部隊失效就清除，只重建部隊下拉、不動其他下拉與焦點 */
-      var squads = pruneSquad(squadOptions());
-      var squadSel = document.querySelector('select[data-filter="squad"]');
+      var squads = squadOptions(filters.maker);
+      if(state.chars.length && filters.squad!=="全部" &&
+         squads.indexOf(filters.squad)<0)
+        filters.squad = "全部";
+      var squadSel = container.querySelector('select[data-filter="squad"]');
       if(squadSel){
         squadSel.innerHTML = ["全部"].concat(squads).map(function(v){
           return '<option value="'+esc(v)+'"'+optionStyle(v, SHEET_COLORS)+'>'+esc(tr(v))+'</option>';
         }).join("");
-        squadSel.value = state.filters.squad;
+        squadSel.value = filters.squad;
       }
     }
-    renderGrid(true);
-  }
-});
+    after();
+  });
+}
+bindFilterSelects(document.getElementById("selects"),
+  function(){ return state.filters; },
+  function(){ renderGrid(true); });
+bindFilterSelects(document.getElementById("pickerSelects"),
+  function(){ return pickerFilter && pickerFilter.filters; },
+  function(){
+    renderPickerList(document.getElementById("pickerSearch").value);
+  });
 /* 列表模式左右拖動：觸控原生橫向滑；滑鼠／觸控筆按住拖拉捲動，
    拖過門檻就不觸發進詳情的點擊（同評價膠囊列的做法）。
    捲離左緣時加 .scrolled，讓固定欄右側出現陰影 */
