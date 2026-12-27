@@ -1065,19 +1065,59 @@ html[lang="en"] .card-skill .lb{width:36px}
   .boss-hints{margin-left:14px;flex-basis:100%}
   .boss-hints-row .boss-hints{margin-left:0}
 }
-/* Boss 攻擊說明：異攔每隻一組可展開清單，收起時只佔一行 */
-.boss-notes{margin:0 0 10px;border:1px solid var(--line);border-radius:12px;
-  background:var(--panel);padding:10px 14px}
+/* Boss 攻擊說明：異攔每隻一組可展開，展開後照遊戲官方彈窗樣式——
+   白底彈窗、紫色 TYRANT 標籤＋Boss 名＋虛線、每招一張白卡，
+   藍色招式名條壓在卡片上緣，左邊六角代碼圖標、右邊灰底說明框。
+   彈窗固定淺色（同遊戲內），深色模式也不反轉 */
+.boss-notes{margin:0 0 10px}
 .boss-notes summary{cursor:pointer;font-weight:800;font-size:13.5px;
-  color:var(--muted);min-height:32px;display:flex;align-items:center}
+  color:var(--muted);min-height:36px;display:flex;align-items:center;gap:6px;
+  list-style:none;width:fit-content}
+.boss-notes summary::-webkit-details-marker{display:none}
+.boss-notes summary::after{content:"▸";font-size:12px;transition:transform .2s var(--ease)}
+.boss-notes[open] summary::after{transform:rotate(90deg)}
 .boss-notes summary:hover{color:var(--ink)}
-.boss-notes-intro{margin:6px 0 0;color:var(--muted);font-size:13.5px;line-height:1.75}
-.boss-notes ul{margin:8px 0 2px;padding-left:18px;display:flex;
-  flex-direction:column;gap:6px}
-.boss-notes li{color:var(--muted);font-size:13.5px;line-height:1.75}
-.boss-notes li b{color:var(--ink)}
-.boss-src{margin:10px 0 2px;font-size:12.5px;color:var(--muted)}
-.boss-src a{min-height:32px;display:inline-flex;align-items:center}
+.boss-notes summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.boss-popup{background:#f4f5f5;color:#22252a;border:1px solid #d8dbdd;
+  border-radius:10px;padding:18px 18px 14px;margin:6px 0 4px;
+  box-shadow:0 10px 28px rgba(0,0,0,.28)}
+.boss-popup-head{display:flex;align-items:center;gap:10px}
+.boss-tyrant{flex:none;background:#9d2bff;color:#fff;border-radius:6px;
+  font-family:"Barlow Condensed","Noto Sans TC",sans-serif;font-weight:700;
+  font-size:16px;letter-spacing:.1em;line-height:1.35;padding:2px 14px}
+.boss-popup-name{font-size:19px;font-weight:900;line-height:1.3;white-space:nowrap}
+.boss-popup-line{flex:1 1 auto;border-top:2px dotted #c6c9cc;min-width:16px}
+.boss-popup-meta{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:12px;
+  color:#4b5056;font-size:13.5px;line-height:1.6}
+.boss-popup-meta .boss-meta-item{display:inline-flex;align-items:center;gap:5px}
+.boss-popup-meta .boss-meta-icon{width:20px;height:23px;object-fit:contain}
+.boss-notes-intro{margin:6px 0 0;color:#4b5056;font-size:13.5px;line-height:1.75}
+.boss-skill{background:#ffffff;border:1px solid #e1e3e5;border-radius:8px;
+  box-shadow:0 2px 5px rgba(0,0,0,.08);margin-top:26px;padding:14px}
+.boss-skill-tab{width:min(54%,360px);margin:-26px 0 12px -4px;
+  background:#00a8f3;color:#ffffff;font-size:14.5px;font-weight:900;
+  line-height:1.45;padding:4px 12px;border-radius:3px}
+.boss-skill-body{display:flex;gap:14px;align-items:center}
+.boss-skill-icon{flex:none;width:72px;display:flex;align-items:center;justify-content:center}
+.boss-skill-icon .boss-code-icon{width:62px;height:72px;object-fit:contain;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.boss-skill-desc{flex:1 1 auto;min-width:0;margin:0;background:#ececec;
+  border-radius:6px;padding:12px 14px;color:#2b2e33;
+  font-size:14.5px;line-height:1.75}
+.boss-skill-desc::first-letter{text-transform:uppercase}
+.boss-src{margin:14px 0 2px;font-size:12.5px;color:#6a7076}
+.boss-src a{color:#0a6ebd;min-height:32px;display:inline-flex;align-items:center}
+@media (max-width:560px){
+  .boss-popup{padding:14px 12px 12px}
+  .boss-popup-name{font-size:17px}
+  .boss-tyrant{font-size:14px;padding:2px 10px}
+  .boss-skill{padding:12px}
+  .boss-skill-tab{width:min(74%,320px)}
+  .boss-skill-body{gap:10px}
+  .boss-skill-icon{width:50px}
+  .boss-skill-icon .boss-code-icon{width:44px;height:51px}
+  .boss-skill-desc{padding:10px 12px;font-size:14px}
+}
 .team-card.team-coded-card.editing{border-color:var(--accent)}
 /* 按鈕統一靠右：卡內沒標題的隊伍（新人競技場、代碼卡）沒有標題
    把按鈕推到右邊，靠 justify-content 讓編輯／儲存等按鈕一律貼右，
@@ -1344,7 +1384,7 @@ body.no-data .controls,body.no-data .listbar,body.no-data #grid{display:none}
  </section>
 </div>
 
-<div class="version-badge" aria-label="網站版本">v2026.12.27-11</div>
+<div class="version-badge" aria-label="網站版本">v2026.12.27-14</div>
 
 <div class="info-modal" id="infoModal" hidden role="dialog" aria-modal="true" aria-labelledby="infoTitle">
   <div class="info-card">
@@ -5388,79 +5428,143 @@ function anomalyCodeOf(purpose){
     if(p.indexOf(boss) >= 0) return {boss:boss, code:ANOMALY_CODES[boss]};
   return null;
 }
-/* 異攔五隻攻擊說明：招式重點整理自 nikke.gg 異常個體攔截戰攻略
-   （每隻附來源連結），只寫配隊與操作要點，不抄數值表 */
+/* 異攔五隻攻擊說明：招式名稱與說明照遊戲內官方原文
+   （每隻附 nikke.gg 攻略連結作延伸閱讀） */
 var ANOMALY_INFO = {
-  "鏡像容器":{en:"Mirror Container",
+  "鏡像容器":{nameEn:"Mirror Container", official:true,
     url:"https://nikke.gg/anomaly-interception-mirror-container/",
-    zh:["<b>玻璃鞋只能吃一下</b>：複製玻璃鞋會用雷射鎖最高攻擊的妮姬，要用蓄滿的狙擊槍／發射器一發打碎；沒一發打碎它會變無敵繼續射。",
-        "<b>二階段四隻玻璃鞋</b>在場會大幅拉高 Boss 防禦，鞋子打開時逐一用一發大傷打碎降防，拖著不打全隊傷害會被壓很低。",
-        "<b>全鞋攻擊開防護罩</b>：罩子在時只有電擊代碼能造成傷害，紅圈要用電擊妮姬打，隊裡至少帶一隻電擊。",
-        "<b>和諧方塊衝擊波</b>：Boss 離場後紅圈依序出現，旁邊混著灰色假圈，只打真圈、打到灰圈算失敗；小水晶與水晶箭飛來時可以打掉攔截。"],
-    en:["<b>Glass Slippers only take one hit</b>: a Replica Slipper lasers your highest-ATK Nikke and must be broken in a single shot (fully charged SR/RL); failing that it turns invulnerable and keeps firing.",
-        "<b>Phase 2's four Glass Slippers</b> massively raise the boss's DEF while alive — break each with one big hit when it opens, or team damage stays suppressed.",
-        "<b>All-slipper attack raises a barrier</b>: only Electric Nikkes can deal damage through it, and the red circles need an Electric Nikke — bring at least one.",
-        "<b>Harmony Cube shockwave</b>: the boss leaves and red circles appear in sequence next to grey fake circles — hit only the real ones. Small crystals and crystal arrows can be shot down mid-flight."]},
-  "茵狄維利亞":{en:"Indivilia",
+    zh:["<b>水晶飛彈</b>：發射小水晶，對單體妮姬造成傷害。水晶可攔截。",
+        "<b>複製品水晶鞋普通攻擊</b>：召喚複製品水晶鞋，向攻擊力最高的妮姬發射雷射。可透過單次攻擊破壞複製品水晶鞋。",
+        "<b>連射型步槍</b>：以機關槍連續射擊攻擊力最高的妮姬。",
+        "<b>複製品水晶鞋展開</b>：召喚所有複製品水晶鞋，對全體妮姬造成傷害。在展開複製品水晶鞋的期間，鏡像容器將產生代碼屏障抵禦攻擊。擁有代碼屏障期間，只有電擊代碼的妮姬才能造成傷害。效果：可貫穿掩體的攻擊, 可破壞取消項阻止攻擊",
+        "<b>調和魔方超載</b>：從調和魔方向前方發射電磁波。需透過阻止特殊攻擊阻止發動，阻止失敗將對全體妮姬造成傷害。效果：可貫穿掩體的攻擊, 可破壞取消項阻止攻擊",
+        "<b>水晶鞋攻擊模式</b>：召喚水晶鞋對單體妮姬造成傷害。可透過單次攻擊阻止水晶鞋發動攻擊。效果：無法挑釁及注目",
+        "<b>水晶鞋殲滅模式</b>：召喚全部水晶鞋，對全體妮姬造成傷害。在處於水晶鞋殲滅模式時，鏡像容器將產生代碼屏障抵禦攻擊。擁有代碼屏障期間，只有電擊代碼的妮姬才能造成傷害。效果：可貫穿掩體的攻擊, 可破壞取消項阻止攻擊",
+        "<b>調和魔方雷射</b>：從調和魔方向攻擊力最高的妮姬發射雷射。",
+        "<b>水晶箭</b>：發射水晶針，對多名妮姬造成傷害。水晶針可被攔截。",
+        "<b>水晶鞋防禦模式</b>：召喚水晶鞋即可大幅提升鏡像容器的防禦力。水晶鞋處於攻擊模式時，攻擊1次即可破壞。破壞水晶鞋成功將降低鏡像容器的防禦力。效果：防禦力增加90%"],
+    en:["<b>Crystal Missile</b>: Fires small crystals, dealing damage to a single Nikke. The crystals can be intercepted.",
+        "<b>Replica Glass Slipper Normal Attack</b>: Summons a Replica Glass Slipper that fires a laser at the Nikke with the highest ATK. The Replica Glass Slipper can be destroyed with a single attack.",
+        "<b>Rapid-Fire Rifle</b>: Continuously fires a machine gun at the Nikke with the highest ATK.",
+        "<b>Replica Glass Slipper Deployment</b>: Summons all Replica Glass Slippers, dealing damage to all Nikkes. While the Replica Glass Slippers are deployed, Mirror Container generates a code barrier to defend against attacks. While the code barrier is active, only Electric-code Nikkes can deal damage. Effect: Attack that pierces cover, destroyable interruptible attack",
+        "<b>Harmony Cube Overload</b>: Fires an electromagnetic wave forward from the Harmony Cube. It must be stopped by interrupting the special attack; failure to interrupt deals damage to all Nikkes. Effect: Attack that pierces cover, destroyable interruptible attack",
+        "<b>Glass Slipper Attack Mode</b>: Summons a Glass Slipper to deal damage to a single Nikke. A single attack can stop the Glass Slipper from attacking. Effect: Cannot be taunted or targeted",
+        "<b>Glass Slipper Annihilation Mode</b>: Summons all Glass Slippers, dealing damage to all Nikkes. While in Glass Slipper Annihilation Mode, Mirror Container generates a code barrier to defend against attacks. While the code barrier is active, only Electric-code Nikkes can deal damage. Effect: Attack that pierces cover, destroyable interruptible attack",
+        "<b>Harmony Cube Laser</b>: Fires a laser from the Harmony Cube at the Nikke with the highest ATK.",
+        "<b>Crystal Arrow</b>: Fires crystal needles, dealing damage to multiple Nikkes. The crystal needles can be intercepted.",
+        "<b>Glass Slipper Defense Mode</b>: Summoning a Glass Slipper greatly increases Mirror Container's DEF. While a Glass Slipper is in Attack Mode, a single attack destroys it. Successfully destroying a Glass Slipper lowers Mirror Container's DEF. Effect: DEF increased by 90%"]},
+  "茵狄維利亞":{nameEn:"Indivilia", official:true,
     url:"https://nikke.gg/anomaly-interception-indivilia/",
-    zh:["<b>召喚飛行萊徹自爆</b>：自動瞄準打不到（皇冠的自動索敵除外），要手動清掉，別讓它們撞上來。",
-        "<b>雙螯與尾巴優先打掉</b>：螯與尾巴的雷射傷害很高、部分不可嘲諷，尾巴留太久會秒掉最高攻擊的妮姬；部位打掉後過一陣子會重生，要再打一次。",
-        "<b>尾巴橫掃開防護罩</b>：罩子在時只有燃燒代碼能造成傷害，罩子中央四個紅圈（倒 T 形）要用燃燒妮姬清。",
-        "<b>二階段</b>有記憶紅圈（先看順序再快速依序打）與新部位 Blade，Blade 不打掉會吃全體大傷；頭部撞擊穿掩體打全體、針彈可攔截，帶治療／護盾較穩。牠也會定期免疫減益，減益型輔助效果會打折。"],
-    en:["<b>Summoned flying Raptures self-destruct</b> and cannot be auto-targeted (except by Crown) — clear them manually before they reach you.",
-        "<b>Break the pincers and tail first</b>: their lasers hit hard and some cannot be taunted; leaving the tail up too long one-shots your highest-ATK Nikke. Parts respawn and must be broken again.",
-        "<b>Tail whip raises a barrier</b>: only Fire Nikkes can deal damage through it, and the four red circles (inverted T) need a Fire Nikke.",
-        "<b>Phase 2</b> adds a memory circle sequence and a new Blade part — break the Blade or take heavy team-wide damage. The headbutt pierces cover, needle missiles can be intercepted, and periodic debuff immunity blunts debuffer supports."]},
-  "過激派":{en:"Ultra",
+    zh:["<b>機槍</b>：發射機關槍，對單體妮姬造成傷害。",
+        "<b>射出萊徹</b>：茵迪維利亞召喚萊徹。被召喚的萊徹無法自動鎖定，並會透過自爆攻擊對單體妮姬造成傷害。",
+        "<b>雷射瞄準</b>：從身軀和蠍鉗發射雷射，對單體妮姬造成傷害。可攻擊破壞蠍鉗。效果：可利用掩體或閃避的強力攻擊,妮姬額外傷害,無法挑釁及注目",
+        "<b>超載</b>：強化身軀，在一定時間內免疫減益效果。效果：減益效果免疫",
+        "<b>蠍尾雷射</b>：從尾部發射強烈雷射，對單體妮姬造成傷害。效果：可貫穿掩體的攻擊",
+        "<b>蠍鉗劍氣波</b>：從蠍鉗射出劍氣，對全體妮姬造成傷害。效果：可利用掩體或閃避的強力攻擊",
+        "<b>超級顫刃</b>：揮動尾巴，對全體妮姬造成傷害。使用超級顫刃的時候，茵迪維利亞會產生代碼屏障抵禦攻擊。擁有代碼屏障期間，只有燃燒代碼的妮姬才能造成傷害。效果：可貫穿掩體的攻擊,可破壞取消環阻止攻擊",
+        "<b>全域雷射</b>：從核心發射雷射，對單體妮姬造成傷害。效果：可利用掩體或閃避的強力攻擊,妮姬額外傷害,無法挑釁及注目",
+        "<b>蠍首雷射</b>：發射高強度雷射，對全體妮姬造成傷害。效果：可利用掩體或閃避的強力攻擊",
+        "<b>蠍首衝撞</b>：以頭部撞擊，可穿透掩體對全體妮姬造成傷害。效果：可貫穿掩體的攻擊",
+        "<b>漫天飛針</b>：發射頭部兩側的針式飛彈，對全體妮姬造成傷害。針式飛彈可攔截。",
+        "<b>穿透雷射</b>：從核心發射雷射，對全體妮姬造成傷害。效果：可貫穿掩體的攻擊,無法挑釁及注目"],
+    en:["<b>Machine Gun</b>: Fires a machine gun, dealing damage to a single Nikke.",
+        "<b>Launch Rapture</b>: Indivilia summons a Rapture. The summoned Rapture cannot be auto-targeted and deals damage to a single Nikke through a self-destruct attack.",
+        "<b>Laser Aim</b>: Fires lasers from its body and pincers, dealing damage to a single Nikke. The pincers can be destroyed by attacking them. Effect: Powerful attack that can be covered or dodged, extra damage to Nikkes, cannot be taunted or targeted",
+        "<b>Overload</b>: Strengthens its body, becoming immune to debuff effects for a certain period. Effect: Immune to debuff effects",
+        "<b>Scorpion Tail Laser</b>: Fires an intense laser from its tail, dealing damage to a single Nikke. Effect: Attack that pierces cover",
+        "<b>Pincer Sword Wave</b>: Fires a sword wave from its pincers, dealing damage to all Nikkes. Effect: Powerful attack that can be covered or dodged",
+        "<b>Super Tremor Blade</b>: Swings its tail, dealing damage to all Nikkes. While using Super Tremor Blade, Indivilia generates a code barrier to defend against attacks. While the code barrier is active, only Fire-code Nikkes can deal damage. Effect: Attack that pierces cover, destroyable interruptible attack",
+        "<b>Omnidirectional Laser</b>: Fires a laser from its core, dealing damage to a single Nikke. Effect: Powerful attack that can be covered or dodged, extra damage to Nikkes, cannot be taunted or targeted",
+        "<b>Scorpion Head Laser</b>: Fires a high-intensity laser, dealing damage to all Nikkes. Effect: Powerful attack that can be covered or dodged",
+        "<b>Scorpion Head Charge</b>: Rams with its head, dealing damage to all Nikkes through cover. Effect: Attack that pierces cover",
+        "<b>Needle Barrage</b>: Fires needle missiles from both sides of its head, dealing damage to all Nikkes. The needle missiles can be intercepted.",
+        "<b>Piercing Laser</b>: Fires a laser from its core, dealing damage to all Nikkes. Effect: Attack that pierces cover, cannot be taunted or targeted"]},
+  "過激派":{nameEn:"Ultra", official:true,
     url:"https://nikke.gg/anomaly-interception-ultra/",
-    zh:["<b>兩顆毒囊要持續打掉</b>：毒囊沒打掉會持續噴毒彈雨疊持續傷害，拖久近乎團滅；核心會反覆重生，貫穿角色能同時打核心與部位、佔便宜。",
-        "<b>拍地衝擊波＋毒殼噴吐</b>：拍地全體高傷還會暈眩，緊接著噴毒殼疊持續傷害；用護盾吃衝擊波、毒殼躲掩體（或護盾擋），注意掩體別先被打爆。",
-        "<b>收集毒塵開防護罩</b>：罩子在時只有鐵甲代碼能造成傷害，毒囊上方三角形的三個紅圈要用鐵甲妮姬清。",
-        "<b>全屏毒霧紅圈</b>：十字排列只打正中間那一顆，失敗全體重傷、常常直接團滅。"],
-    en:["<b>Keep both Poison Chambers destroyed</b>: left alive they rain poison projectiles that stack sustained damage and wipe the team. The core respawns often, and Pierce Nikkes hit core and parts together.",
-        "<b>Ground slam into Toxic Shells</b>: the slam hits everyone hard and stuns, then toxic shells stack DoT — eat the slam with a shield and cover (or shield) the shells, and don't let cover break early.",
-        "<b>Collecting toxic dust raises a barrier</b>: only Iron Nikkes can deal damage through it, and the triangle of three red circles needs an Iron Nikke.",
-        "<b>Screen-wide toxic QTE</b>: circles form a cross — interrupt only the center one. Failing usually wipes the team."]},
-  "死神":{en:"Harvester",
+    zh:["<b>毒性子彈</b>：從背部發射毒性子彈，對單體妮姬造成傷害。擊中時，造成額外傷害。效果：可利用掩體或閃避的強力攻擊 效果：妮姬額外傷害",
+        "<b>汙染彈</b>：連續射出發射體，對多名妮姬造成傷害。擊中次數疊加，可造成強大的持續傷害。可以破壞毒袋來阻止攻擊。效果：相當於攻擊力30%的持續傷害",
+        "<b>衝擊波</b>：過激派強擊地面，對全體妮姬造成強大傷害。效果：可利用掩體或閃避的強力攻擊 效果：昏迷狀態",
+        "<b>毒性炮擊</b>：從嘴裡發射毒性炮擊，對全體妮姬造成傷害。擊中時，造成強大的持續傷害。效果：可利用掩體或閃避的強力攻擊 效果：相當於攻擊力144%的持續傷害",
+        "<b>毒性粉塵</b>：收集並發射毒性粉塵，可對單體妮姬造成強力傷害。在收集毒性粉塵的過程中，過激派將產生代碼屏障抵禦攻擊。擁有代碼屏障期間，只有鐵甲代碼妮姬可造成傷害。效果：可破壞取消環阻止攻擊",
+        "<b>毒性物質噴射</b>：全身噴射出強大的毒性物質。可透過阻止特殊攻擊來阻止，失敗將對全體妮姬造成巨大的傷害。"],
+    en:["<b>Toxic Bullet</b>: Fires toxic bullets from its back, dealing damage to a single Nikke. On hit, deals extra damage. Effect: Powerful attack that can be covered or dodged Effect: Extra damage to Nikkes",
+        "<b>Pollution Shell</b>: Continuously fires projectiles, dealing damage to multiple Nikkes. Stacking hits can deal powerful sustained damage. Destroying the poison sacs can stop the attack. Effect: Sustained damage equal to 30% of ATK",
+        "<b>Shockwave</b>: Ultra slams the ground hard, dealing heavy damage to all Nikkes. Effect: Powerful attack that can be covered or dodged Effect: Stun",
+        "<b>Toxic Cannon</b>: Fires a toxic cannon blast from its mouth, dealing damage to all Nikkes. On hit, deals powerful sustained damage. Effect: Powerful attack that can be covered or dodged Effect: Sustained damage equal to 144% of ATK",
+        "<b>Toxic Dust</b>: Collects and fires toxic dust, dealing heavy damage to a single Nikke. While collecting toxic dust, Ultra generates a code barrier to defend against attacks. While the code barrier is active, only Iron-code Nikkes can deal damage. Effect: Destroyable interruptible attack",
+        "<b>Toxic Substance Spray</b>: Sprays a powerful toxic substance from its whole body. It can be stopped by interrupting the special attack; failure deals massive damage to all Nikkes."]},
+  "死神":{nameEn:"Harvester", official:true,
     url:"https://nikke.gg/anomaly-interception-harvester/",
-    zh:["<b>先打掉頭部露核心</b>：開場核心被頭部擋住、自動瞄準不會打頭，要手動集火頭部，露核心後全程傷害才拉得起來。",
-        "<b>全程召喚小怪</b>，後段還會丟可攔截的投射物；小怪堆太多會吃全體大傷，用全屏技能或手動清掉。",
-        "<b>頭部雷射兩種紅圈</b>：水冷圈只有水冷代碼能打（罩子在時 Boss 無敵），另一種是記憶圈（先顯示順序、再依序快速打，時間很短）；任一種失敗都近乎團滅。",
-        "<b>單體火力</b>有步槍連射、六束雷射與八發飛彈（飛彈可攔截），帶護盾／治療穩血。"],
-    en:["<b>Break the Head to expose the core</b>: the core starts hidden and auto-aim won't target the Head — focus it manually first so damage ramps up for the rest of the fight.",
-        "<b>Raptures spawn all fight</b>, with interceptable projectiles later on; letting adds pile up triggers heavy team-wide damage, so clear them with screen-wide skills or manually.",
-        "<b>Head Laser has two circle types</b>: Water circles only Water Nikkes can break (the boss is immune while shielded), and a memory sequence shown first then cleared in order, fast. Failing either nearly wipes the team.",
-        "<b>Single-target fire</b> includes rifle bursts, six laser beams and eight interceptable missiles — a shielder or healer keeps HP stable."]},
-  "克拉肯":{en:"Kraken",
+    zh:["<b>連射型步槍</b>：機槍連射，對單體妮姬造成傷害。",
+        "<b>大口徑步槍</b>：發射6道雷射，對單體妮姬造成傷害。效果：可利用掩體或閃避的強力攻擊",
+        "<b>高爆飛彈</b>：發射8枚飛彈，對單體妮姬造成傷害。飛彈可攔截。",
+        "<b>頭部雷射</b>：發射高濃縮雷射，對全體妮姬造成傷害。效果：可利用掩體或閃避的強力攻擊",
+        "<b>蜘蛛印章</b>：死神施展前腳踢以遮擋單體妮姬的視野。",
+        "<b>頭部雷射 ver.02</b>：發射可穿透掩體的高強度雷射。需透過阻止特殊攻擊阻止發動，阻止失敗將對全體妮姬造成傷害。效果：可貫穿掩體的攻擊"],
+    en:["<b>Rapid-Fire Rifle</b>: Fires a machine gun in bursts, dealing damage to a single Nikke.",
+        "<b>Large-Caliber Rifle</b>: Fires 6 laser beams, dealing damage to a single Nikke. Effect: Powerful attack that can be covered or dodged",
+        "<b>High-Explosive Missile</b>: Fires 8 missiles, dealing damage to a single Nikke. The missiles can be intercepted.",
+        "<b>Head Laser</b>: Fires a highly concentrated laser, dealing damage to all Nikkes. Effect: Powerful attack that can be covered or dodged",
+        "<b>Spider Seal</b>: Harvester kicks with its front legs to block a single Nikke's field of view.",
+        "<b>Head Laser ver.02</b>: Fires a high-intensity laser that pierces cover. It must be stopped by interrupting the special attack; failure to interrupt deals damage to all Nikkes. Effect: Attack that pierces cover"]},
+  "克拉肯":{nameEn:"Kraken", official:true,
     url:"https://nikke.gg/anomaly-interception-kraken/",
-    zh:["<b>前腳蓄力攻擊必須打斷</b>：前腳（觸手）蓄力後的全體攻擊無視掩體與護盾，只能在發動前把前腳打掉；前腳上有核心可以鎖定，建議橫向打、兩側觸手才打得到。",
-        "<b>後腳雷射</b>打單體、可以打掉；被剋的電擊妮姬在高階段會被一發秒，盡量別帶電擊。",
-        "<b>垂直螺絲開防護罩</b>：罩子在時只有風壓代碼能造成傷害，頭上與兩側共三個紅圈要用風壓妮姬清，失敗近乎團滅。",
-        "<b>殼掉後核心露出</b>可鎖定打；全屏紅圈時牠潛入水中依序出七個圈，漏打一顆就秒一名妮姬。"],
-    en:["<b>Interrupt the front-leg charge</b>: the front tentacles' charged team-wide attack ignores cover and shields — destroy the leg before it fires. Front legs have a lockable core; play horizontally so both sides are reachable.",
-        "<b>Back-leg lasers</b> hit a single Nikke and can be destroyed; Electric Nikkes (countered) get one-shot at high stages, so avoid bringing them.",
-        "<b>Vertical Screw raises a barrier</b>: only Wind Nikkes can deal damage through it, and the three red circles (above the head and both sides) need a Wind Nikke. Failing nearly wipes the team.",
-        "<b>Once the shell drops the core stays exposed</b> and lockable; the screen-wide QTE dives underwater with seven circles in sequence — missing one one-shots a Nikke."]}
+    zh:["<b>足部雷射</b>：從後足處發射雷射，對單體妮姬造成傷害。後足可破壞。",
+        "<b>烏賊飛彈</b>：發射多枚烏賊飛彈，對單體妮姬造成傷害。發射的烏賊飛彈可攔截。",
+        "<b>巨足猛擊</b>：克拉肯大幅度揮動前足，對全體妮姬造成傷害。前足可破壞。效果：可貫穿掩體的攻擊",
+        "<b>集束雷射</b>：發射雷射，對單體妮姬造成傷害。",
+        "<b>集水加農炮</b>：吸收周圍的海水並噴射出去，對全體妮姬造成傷害。",
+        "<b>垂直螺釘</b>：克拉肯引起漩渦，對全體妮姬造成傷害。在克拉肯使用垂直螺釘的過程中，會形成一個用於防禦攻擊的代碼屏障。擁有代碼屏障期間只有風壓代碼的妮姬才能造成傷害。效果：可貫穿掩體的攻擊, 可破壞取消項阻止攻擊",
+        "<b>潮汐巨浪</b>：克拉肯掀起巨浪。需透過阻止特殊攻擊阻止，失敗時將對全體妮姬造成傷害。效果：可貫穿掩體的攻擊"],
+    en:["<b>Foot Laser</b>: Fires a laser from its rear foot, dealing damage to a single Nikke. The rear foot can be destroyed.",
+        "<b>Squid Missile</b>: Fires multiple squid missiles, dealing damage to a single Nikke. The fired squid missiles can be intercepted.",
+        "<b>Giant Foot Slam</b>: Kraken swings its front foot in a wide arc, dealing damage to all Nikkes. The front foot can be destroyed. Effect: Attack that pierces cover",
+        "<b>Focused Laser</b>: Fires a laser, dealing damage to a single Nikke.",
+        "<b>Water Cannon</b>: Absorbs the surrounding seawater and sprays it out, dealing damage to all Nikkes.",
+        "<b>Vertical Screw</b>: Kraken creates a whirlpool, dealing damage to all Nikkes. While Kraken uses Vertical Screw, a code barrier forms to defend against attacks. While the code barrier is active, only Wind-code Nikkes can deal damage. Effect: Attack that pierces cover, destroyable interruptible attack",
+        "<b>Tidal Wave</b>: Kraken raises a giant wave. It must be stopped by interrupting the special attack; failure deals damage to all Nikkes. Effect: Attack that pierces cover"]}
 };
 var ANOMALY_ALIAS = {"茵迪維利亞":"茵狄維利亞","因迪維利亞":"茵狄維利亞",
   "收割者":"死神"};
+/* 攻擊說明照官方彈窗呈現：每條重點的粗體段當藍色招式名條，
+   後半段進灰底說明框，左邊放弱點代碼的六角圖標 */
 function bossNotesHtml(boss, weakCode){
-  var info = ANOMALY_INFO[ANOMALY_ALIAS[boss] || boss];
+  var bossName = ANOMALY_ALIAS[boss] || boss;
+  var info = ANOMALY_INFO[bossName];
   if(!info) return "";
   var counterCode = CODE_BEATS[CODE_BEATS[weakCode]];
-  var bullets = (LANG === "en" ? info.en : info.zh).map(function(b){
-    return "<li>" + b + "</li>";
+  var skills = (LANG === "en" ? info.en : info.zh).map(function(b){
+    var m = b.match(/^<b>([\s\S]*?)<\/b>\s*[:：]?\s*([\s\S]*)$/);
+    var title = m ? m[1] : L("攻擊說明","Attack notes");
+    var desc = (m ? m[2] : b).replace(/^[,，、]\s*/, "");
+    return '<section class="boss-skill"><h4 class="boss-skill-tab">' +
+      title + '</h4><div class="boss-skill-body">' +
+      '<span class="boss-skill-icon" aria-hidden="true">' +
+      pIconImg(CODE_ICONS[weakCode], "boss-code-icon") + '</span>' +
+      '<p class="boss-skill-desc">' + desc + '</p></div></section>';
   }).join("");
   return '<details class="boss-notes"><summary>' +
     L("攻擊說明","Attack notes") + '</summary>' +
+    '<div class="boss-popup">' +
+    '<div class="boss-popup-head"><span class="boss-tyrant">TYRANT</span>' +
+    '<span class="boss-popup-name">' +
+    esc(L(bossName, info.nameEn)) + '</span>' +
+    '<span class="boss-popup-line" aria-hidden="true"></span></div>' +
+    '<div class="boss-popup-meta">' +
+    '<span class="boss-meta-item">' + L("級別：暴君","Class: Tyrant") + '</span>' +
+    '<span class="boss-meta-item">' + L("弱點：","Weak to: ") +
+    pIconImg(CODE_ICONS[weakCode], "boss-meta-icon") +
+    esc(L(weakCode, tr(weakCode))) + '</span></div>' +
     '<p class="boss-notes-intro">' + L(
       "異常個體攔截戰裡，Boss 對被牠剋制的代碼（"+counterCode+"）傷害大幅提高、階段越高越痛，盡量別帶"+counterCode+"妮姬。",
       "In Anomaly Interception the boss deals greatly increased damage to the code it counters ("+tr(counterCode)+"), more at higher stages — avoid bringing "+tr(counterCode)+" Nikkes.") +
-    '</p><ul>' + bullets + '</ul>' +
-    '<p class="boss-src">' + L("整理自 ","Summarized from ") +
+    '</p>' + skills +
+    '<p class="boss-src">' + (info.official
+      ? L("招式說明照遊戲內官方原文。延伸閱讀 ","Skill text follows the in-game official description. Further reading: ")
+      : L("整理自 ","Summarized from ")) +
     '<a href="' + esc(info.url) + '" target="_blank" rel="noopener">nikke.gg ' +
     esc(L("異常個體攔截戰攻略","Anomaly Interception guide")) + '</a></p>' +
-    '</details>';
+    '</div></details>';
 }
 function anomalyCardsHtml(groups){
   return groups.map(function(t){
