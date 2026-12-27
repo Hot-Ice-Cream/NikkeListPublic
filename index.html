@@ -1353,9 +1353,22 @@ button.team-member:focus-visible,.team-member.editable:focus-visible{outline:3px
 .setup.linked{padding:14px 18px}
 .setup.linked h1{font-size:18px;margin-bottom:2px}
 .setup.linked .setup-desc,.setup.linked .setup-tabs{display:none}
+/* 貼上匯入：手機書籤「複製全部」後開小工具按這顆讀剪貼簿；
+   讀不到（權限／瀏覽器擋）就展開貼上框手動貼，兩條路都只更新圖鑑 */
+.setup .paste-import{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+.setup .paste-import p{flex:1 1 280px;font-size:13.5px;min-width:0}
+.setup .paste-fallback{margin-top:12px}
+.setup .paste-fallback[hidden]{display:none}
+.setup .paste-fallback label{display:block;font-weight:900;font-size:14px;margin-bottom:7px}
+.setup textarea{width:100%;min-height:120px;resize:vertical;font:inherit;
+  border-radius:10px;border:1px solid #4a5058;background:#101216;color:#f2f3f5;
+  padding:10px 13px;font-size:14px;line-height:1.55}
+.setup textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.setup .paste-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:9px}
 body.no-data .controls,body.no-data .listbar,body.no-data #grid{display:none}
 @media (max-width:560px){.setup{padding:16px}.setup h1{font-size:21px}
-  .setup form button{flex:1 1 auto}}
+  .setup form button,.setup .paste-actions button{flex:1 1 auto}
+  .setup .paste-import button{flex:1 1 100%}}
 </style>
 </head>
 <body class="no-data">
@@ -1371,20 +1384,33 @@ body.no-data .controls,body.no-data .listbar,body.no-data #grid{display:none}
 <div class="wrap">
  <div id="catalogPage">
   <section class="setup" id="setupPanel" aria-labelledby="setupTitle">
-    <h1 id="setupTitle">用書籤傳入你的圖鑑</h1>
+    <h1 id="setupTitle">傳入你的圖鑑資料</h1>
     <div class="setup-desc">
-      <p id="setupDesc">這是公開小工具，預設空資料。圖鑑成績用書籤一鍵傳入：在 BlaBlaLink 按書籤「傳到網站看」，資料直接進網站、不用貼表，存在這台裝置的瀏覽器裡，下次開啟還在，不會上傳任何伺服器；評價／爆裂／代碼／武器／類型／企業等由網站內建目錄補齊。隊伍另外存在試算表「陣容」分頁（A 分類、B 名稱、C 角色，一組 5 列；舊格式 A 用途、B 名稱也能讀）：把你的表連結貼在下面（分享權限「知道連結的任何人可檢視」），網站只讀陣容分頁、不從表同步圖鑑成績。還沒有「陣容」分頁的話，先到隊伍頁按「複製預設陣容模板」貼到新分頁 A1。</p>
+      <p id="setupDesc">這是公開小工具，預設空資料。圖鑑成績用書籤傳入：在 BlaBlaLink 按書籤「傳到網站看」直接進網站，手機書籤會同分頁跳來小工具、資料跟著網址一起進來（讀完立刻清掉網址）；萬一沒進來，書籤「複製全部」後按下面「貼上匯入」備援。資料存在這台裝置的瀏覽器裡，下次開啟還在，不會上傳任何伺服器；評價／爆裂／代碼／武器／類型／企業等由網站內建目錄補齊。隊伍另外存在試算表「陣容」分頁（A 分類、B 名稱、C 角色，一組 5 列；舊格式 A 用途、B 名稱也能讀）：把你的表連結貼在下面（分享權限「知道連結的任何人可檢視」），網站只讀陣容分頁、不從表同步圖鑑成績，傳入／匯入也不會覆蓋陣容。還沒有「陣容」分頁的話，先到隊伍頁按「複製預設陣容模板」貼到新分頁 A1。</p>
       <div class="setup-tabs" id="setupTabs" aria-label="陣容分頁"><span>陣容（隊伍）</span></div>
+    </div>
+    <div class="paste-import">
+      <button type="button" class="setup-load" id="pasteImportBtn">貼上匯入</button>
+      <p id="pasteImportHint">備援：書籤「複製全部」後按「貼上匯入」讀剪貼簿；讀不到時會跳出貼上框，手動貼上也可以。只更新圖鑑，不會覆蓋陣容試算表。</p>
+    </div>
+    <div class="paste-fallback" id="pasteFallback" hidden>
+      <label for="pasteText" id="pasteTextLabel">把書籤複製的全部內容貼在這裡</label>
+      <textarea id="pasteText" rows="6" autocomplete="off" autocapitalize="off" spellcheck="false"
+        placeholder="角色&#9;戰力&#9;突破&#9;…（24 欄，含表頭）" aria-label="把書籤複製的全部內容貼在這裡"></textarea>
+      <div class="paste-actions">
+        <button type="button" class="setup-load" id="pasteConfirmBtn">匯入貼上的資料</button>
+        <button type="button" class="setup-clear" id="pasteCancelBtn">取消</button>
+      </div>
     </div>
     <form id="setupForm">
       <input id="sheetInput" type="text" inputmode="url" autocomplete="off" spellcheck="false"
         placeholder="https://docs.google.com/spreadsheets/d/…" aria-label="陣容試算表連結">
       <button type="submit" class="setup-load" id="sheetLoadBtn">連結陣容表</button>
       <button type="button" class="setup-clear" id="sheetClearBtn" hidden>清除陣容連結</button>
-      <button type="button" class="setup-clear" id="bookmarkClearBtn" hidden>清除書籤傳入資料</button>
+      <button type="button" class="setup-clear" id="bookmarkClearBtn" hidden>清除圖鑑資料</button>
     </form>
     <p class="setup-error" id="setupError" role="alert"></p>
-    <p class="setup-note" id="setupNote">陣容連結會記在這個網址裡，收藏或分享網址就會帶著陣容；圖鑑資料只存在傳入的那台裝置瀏覽器裡，不跟著網址走。</p>
+    <p class="setup-note" id="setupNote">陣容連結會記在這個網址裡，收藏或分享網址就會帶著陣容；圖鑑資料存入後只存在這台裝置的瀏覽器裡（手機傳輸時會短暫出現在網址中、讀完立刻清除，清除前不要分享該網址）。</p>
   </section>
   <section class="controls" aria-label="篩選">
     <div class="searchrow">
@@ -1407,7 +1433,7 @@ body.no-data .controls,body.no-data .listbar,body.no-data #grid{display:none}
   </div>
   <main class="grid" id="grid" aria-live="polite"></main>
   <footer id="footerText">
-    圖鑑推薦、練度與戰力來自書籤一鍵傳入（存在這台裝置的瀏覽器裡，評價／爆裂／代碼／武器／類型／企業等由網站內建目錄補齊），不從試算表同步；試算表連結只用於隊伍，讀「陣容」分頁，開啟頁面或按「重新抓取」時更新陣容，書籤傳入不會覆蓋陣容。
+    圖鑑推薦、練度與戰力來自書籤傳入或貼上匯入（存在這台裝置的瀏覽器裡，評價／爆裂／代碼／武器／類型／企業等由網站內建目錄補齊），不從試算表同步；試算表連結只用於隊伍，讀「陣容」分頁，開啟頁面或按「重新抓取」時更新陣容，傳入／匯入不會覆蓋陣容。
     技能說明以技能等級 10 為準，來源 ArenaDoro 中文圖鑑（與遊戲內說明一致）；武器數值與爆裂冷卻來自國際版 Fandom 技能表（與 BlaBlaLink 原生表核對），武器中文名為台服／陸版官方公告的官方譯名（查不到的保留英文原名）。角色卡片圖片（含目前穿著的造型圖）來自<a href="https://nikke-goddess-of-victory-international.fandom.com/wiki/Home" target="_blank" rel="noopener">國際版 Fandom 圖鑑</a>，點詳情角色圖後下半 UI 下滑退場、立繪框在版面內展開顯示全身／動態立繪，來自 Shifty Pad（BlaBlaLink）遊戲資源（載入失敗時以 Fandom 全身圖備援），立繪框下方可切換造型預覽、點立繪播放互動動畫（雙型態角色點一下播變身動畫切換型態、再點一下切回）、左上箭頭返回詳情；部隊 logo 為遊戲 Squad Info 圖，經<a href="https://www.reddit.com/r/NIKKEGoddessofVictory/comments/1w6twzq/nikke_squad_logos/" target="_blank" rel="noopener">Reddit 整理相簿</a>裁切去背；聯動部隊暫無圖、維持純文字。詳情頁上方分類標籤皆可點選看說明，部隊介紹文為官方繁中（BlaBlaLink 原生表）。
   </footer>
  </div>
@@ -1422,7 +1448,7 @@ body.no-data .controls,body.no-data .listbar,body.no-data #grid{display:none}
  </section>
 </div>
 
-<div class="version-badge" aria-label="網站版本">v2026.12.27-24</div>
+<div class="version-badge" aria-label="網站版本">v2026.12.27-25</div>
 <div class="copy-toast" id="copyToast" role="status" aria-live="polite"></div>
 
 <div class="info-modal" id="infoModal" hidden role="dialog" aria-modal="true" aria-labelledby="infoTitle">
@@ -2073,12 +2099,13 @@ var lbCurrent = null;     /* 全身模式目前 {ch, opt}，切語言時更新�
 var lbStatusPair = ["", ""]; /* 全身模式狀態文字 [中, 英] */
 var syncState = { kind: "snap", zh: "尚未傳入圖鑑資料", en: "No catalog data yet" };
 var dataSource = null; /* 目前圖鑑資料來源：bookmark 書籤傳入／null 空資料 */
-var bookmarkSavedAt = 0; /* 書籤傳入時間（ms），狀態列顯示用 */
+var bookmarkSavedAt = 0; /* 圖鑑傳入／匯入時間（ms），狀態列顯示用 */
+var bookmarkVia = "transfer"; /* 圖鑑進站方式：transfer 書籤傳入／url 網址帶資料／paste 貼上匯入 */
 var bookmarkSheetId = ""; /* 陣容讀的那張表（網址 ?sheet= 之外的記憶來源） */
 var teamFetching = false; /* 正在抓「陣容」分頁，狀態列按鈕顯示抓取中 */
 var removeTarget = null; /* 移除確認彈窗目前的組別 */
 var FOOTER_ZH = null;
-var FOOTER_EN = "Tier recommendations, investment and CP come from the bookmark one-tap transfer (stored in this browser; tier / Burst / code / weapon / class / manufacturer come from the built-in catalog) and are never synced from a sheet. The sheet link is only for teams: the \u201C陣容\u201D tab is read on open and on Refresh, and bookmark transfers never overwrite your teams. " +
+var FOOTER_EN = "Tier recommendations, investment and CP come from the bookmark transfer or paste import (stored in this browser; tier / Burst / code / weapon / class / manufacturer come from the built-in catalog) and are never synced from a sheet. The sheet link is only for teams: the \u201C陣容\u201D tab is read on open and on Refresh, and transfers / imports never overwrite your teams. " +
   "Skill descriptions are at skill level 10, from the ArenaDoro Chinese guide (matching in-game text; kept in Chinese in English mode); weapon stats and Burst cooldowns come from the international Fandom skill tables (cross-checked with BlaBlaLink); Chinese weapon names are the official TW announcement names (English kept where no official Chinese name was found). Character card images (including the currently worn costume) come from the <a href=\"https://nikke-goddess-of-victory-international.fandom.com/wiki/Home\" target=\"_blank\" rel=\"noopener\">international Fandom wiki</a>. Tapping the portrait on the detail page slides the lower UI away and expands the full-body / animated standee in place, using Shifty Pad (BlaBlaLink) game assets (Fandom full-body art as fallback); below the standee you can switch costume previews, tap the standee to play its interaction animation (dual-form characters transform on tap and switch back on the next tap), and use the top-left arrow to return. Squad logos are in-game Squad Info art, cropped and de-backgrounded from a <a href=\"https://www.reddit.com/r/NIKKEGoddessofVictory/comments/1w6twzq/nikke_squad_logos/\" target=\"_blank\" rel=\"noopener\">Reddit album</a>; collab squads have no logo yet and stay text-only. The category tags at the top of the detail page are tappable for explanations; squad descriptions are the official Traditional Chinese text (BlaBlaLink), translated here in English mode.";
 function costumeOptName(o){
   if(o.fav) return L("珍藏品桌布", "Favorite Item Wallpaper");
@@ -4958,21 +4985,21 @@ function renderSetup(setInput){
   /* 兩邊都齊了才收合說明；還缺圖鑑時書籤引導要留著 */
   panel.classList.toggle("linked", linked && bookmark);
   document.getElementById("setupTitle").textContent = bookmark && linked
-    ? L("書籤圖鑑與陣容試算表已連結", "Bookmark catalog and team sheet linked")
+    ? L("圖鑑與陣容試算表已連結", "Catalog and team sheet linked")
     : bookmark
-    ? L("書籤傳入資料已載入", "Bookmark data loaded")
+    ? L("圖鑑資料已載入", "Catalog data loaded")
     : linked
     ? L("陣容已連結，還差圖鑑資料", "Teams linked — catalog data still needed")
-    : L("用書籤傳入你的圖鑑", "Bring your catalog in with the bookmark");
+    : L("傳入你的圖鑑資料", "Bring your catalog data in");
   document.getElementById("setupDesc").textContent = bookmark ? L(
-    "圖鑑資料是書籤一鍵傳入的，存在這台裝置的瀏覽器裡，下次開啟還在，不會上傳任何伺服器；按「清除書籤傳入資料」可移除，陣容不受影響。隊伍另外讀試算表「陣容」分頁：把你的表連結貼在下面（分享權限「知道連結的任何人可檢視」），網站只讀陣容分頁、不從表同步圖鑑成績，之後按上方「重新抓取」只更新陣容，書籤傳入也不會覆蓋陣容。",
-    "Catalog data came from the bookmark one-tap transfer and is stored in this browser — it stays for your next visit and is never uploaded; use \u201CClear bookmark data\u201D to remove it, teams are not affected. Teams come from the \u201C陣容\u201D tab of your sheet: paste your sheet link below (sharing set to \u201Canyone with the link can view\u201D) and the site reads the team tab only — catalog progress is never synced from the sheet. Refresh above then updates teams only, and bookmark transfers never overwrite your teams.")
+    "圖鑑資料是書籤傳入或貼上匯入的，存在這台裝置的瀏覽器裡，下次開啟還在，不會上傳任何伺服器；按「清除圖鑑資料」可移除，陣容不受影響。隊伍另外讀試算表「陣容」分頁：把你的表連結貼在下面（分享權限「知道連結的任何人可檢視」），網站只讀陣容分頁、不從表同步圖鑑成績，之後按上方「重新抓取」只更新陣容，傳入／匯入也不會覆蓋陣容。",
+    "Catalog data came in by bookmark transfer or paste import and is stored in this browser — it stays for your next visit and is never uploaded; use \u201CClear catalog data\u201D to remove it, teams are not affected. Teams come from the \u201C陣容\u201D tab of your sheet: paste your sheet link below (sharing set to \u201Canyone with the link can view\u201D) and the site reads the team tab only — catalog progress is never synced from the sheet. Refresh above then updates teams only, and transfers / imports never overwrite your teams.")
   : linked ? L(
-    "圖鑑成績只走書籤傳入：在 BlaBlaLink 按書籤「傳到網站看」，資料直接進網站、存在這台裝置的瀏覽器裡，下次開啟還在，不會上傳任何伺服器；評價／爆裂／代碼／武器／類型／企業等由網站內建目錄補齊。陣容已連結你的試算表，只讀「陣容」分頁（A 分類、B 名稱、C 角色，一組 5 列），按上方「重新抓取」更新陣容；書籤傳入不會覆蓋陣容。",
-    "Catalog progress only comes in by bookmark transfer: tap \u201CSend to site\u201D in the bookmarklet on BlaBlaLink and the data lands here directly, stored in this browser for your next visit and never uploaded; tier / Burst / code / weapon / class / manufacturer are filled in from the built-in catalog. Your sheet is already linked for teams — only the \u201C陣容\u201D tab is read (A category / B name / C characters, five rows per group). Tap Refresh above to update teams; bookmark transfers never overwrite them.")
+    "圖鑑成績只走書籤傳入或貼上匯入：在 BlaBlaLink 按書籤「傳到網站看」，資料直接進網站（手機同分頁跳來、資料跟著網址進來，讀完立刻清掉網址；沒進來就書籤「複製全部」後按「貼上匯入」備援），存在這台裝置的瀏覽器裡，下次開啟還在，不會上傳任何伺服器；評價／爆裂／代碼／武器／類型／企業等由網站內建目錄補齊。陣容已連結你的試算表，只讀「陣容」分頁（A 分類、B 名稱、C 角色，一組 5 列），按上方「重新抓取」更新陣容；傳入／匯入不會覆蓋陣容。",
+    "Catalog progress only comes in by bookmark transfer or paste import: tap \u201CSend to site\u201D in the bookmarklet on BlaBlaLink and the data lands here directly (on mobile the same tab jumps here with the data in the URL, which is cleaned right after reading; if it does not arrive, use \u201CCopy all\u201D in the bookmarklet then \u201CPaste import\u201D below as a fallback), stored in this browser for your next visit and never uploaded; tier / Burst / code / weapon / class / manufacturer are filled in from the built-in catalog. Your sheet is already linked for teams — only the \u201C陣容\u201D tab is read (A category / B name / C characters, five rows per group). Tap Refresh above to update teams; transfers / imports never overwrite them.")
   : L(
-    "這是公開小工具，預設空資料。圖鑑成績用書籤一鍵傳入：在 BlaBlaLink 按書籤「傳到網站看」，資料直接進網站、不用貼表，存在這台裝置的瀏覽器裡，下次開啟還在，不會上傳任何伺服器；評價／爆裂／代碼／武器／類型／企業等由網站內建目錄補齊。隊伍另外存在試算表「陣容」分頁（A 分類、B 名稱、C 角色，一組 5 列；舊格式 A 用途、B 名稱也能讀）：把你的表連結貼在下面（分享權限「知道連結的任何人可檢視」），網站只讀陣容分頁、不從表同步圖鑑成績。還沒有「陣容」分頁的話，先到隊伍頁按「複製預設陣容模板」貼到新分頁 A1。",
-    "This public tool starts empty. Catalog progress comes in by bookmark one-tap transfer: tap \u201CSend to site\u201D in the bookmarklet on BlaBlaLink and the data lands here directly, no pasting — stored in this browser for your next visit and never uploaded; tier / Burst / code / weapon / class / manufacturer are filled in from the built-in catalog. Teams live in the \u201C陣容\u201D tab of your sheet (A category / B name / C characters, five rows per group; the old A purpose / B name format still works): paste your sheet link below (sharing set to \u201Canyone with the link can view\u201D) and the site reads the team tab only — catalog progress is never synced from the sheet. If you do not have a \u201C陣容\u201D tab yet, copy the preset team template on the Teams page and paste it at A1 of a new tab first.");
+    "這是公開小工具，預設空資料。圖鑑成績用書籤傳入：在 BlaBlaLink 按書籤「傳到網站看」直接進網站，手機書籤會同分頁跳來小工具、資料跟著網址一起進來（讀完立刻清掉網址）；萬一沒進來，書籤「複製全部」後按下面「貼上匯入」備援。資料存在這台裝置的瀏覽器裡，下次開啟還在，不會上傳任何伺服器；評價／爆裂／代碼／武器／類型／企業等由網站內建目錄補齊。隊伍另外存在試算表「陣容」分頁（A 分類、B 名稱、C 角色，一組 5 列；舊格式 A 用途、B 名稱也能讀）：把你的表連結貼在下面（分享權限「知道連結的任何人可檢視」），網站只讀陣容分頁、不從表同步圖鑑成績，傳入／匯入也不會覆蓋陣容。還沒有「陣容」分頁的話，先到隊伍頁按「複製預設陣容模板」貼到新分頁 A1。",
+    "This public tool starts empty. Catalog progress comes in by bookmark transfer: tap \u201CSend to site\u201D in the bookmarklet on BlaBlaLink and the data lands here directly — on mobile the same tab jumps to this tool with the data in the URL (cleaned right after reading); if it does not arrive, use \u201CCopy all\u201D in the bookmarklet then \u201CPaste import\u201D below as a fallback. Data is stored in this browser for your next visit and never uploaded; tier / Burst / code / weapon / class / manufacturer are filled in from the built-in catalog. Teams live in the \u201C陣容\u201D tab of your sheet (A category / B name / C characters, five rows per group; the old A purpose / B name format still works): paste your sheet link below (sharing set to \u201Canyone with the link can view\u201D) and the site reads the team tab only — catalog progress is never synced from the sheet, and transfers / imports never overwrite your teams. If you do not have a \u201C陣容\u201D tab yet, copy the preset team template on the Teams page and paste it at A1 of a new tab first.");
   document.getElementById("setupTabs").setAttribute("aria-label",
     L("陣容分頁", "Team tab"));
   var input = document.getElementById("sheetInput");
@@ -4987,20 +5014,37 @@ function renderSetup(setInput){
   clearBtn.textContent = L("清除陣容連結", "Clear team link");
   var bmClearBtn = document.getElementById("bookmarkClearBtn");
   bmClearBtn.hidden = !bookmarkCacheExists;
-  bmClearBtn.textContent = L("清除書籤傳入資料", "Clear bookmark data");
+  bmClearBtn.textContent = L("清除圖鑑資料", "Clear catalog data");
+  var pasteBtn = document.getElementById("pasteImportBtn");
+  if(pasteBtn && !pasteBtn.disabled)
+    pasteBtn.textContent = L("貼上匯入", "Paste import");
+  document.getElementById("pasteImportHint").textContent = L(
+    "備援：書籤「複製全部」後按「貼上匯入」讀剪貼簿；讀不到時會跳出貼上框，手動貼上也可以。只更新圖鑑，不會覆蓋陣容試算表。",
+    "Fallback: use \u201CCopy all\u201D in the bookmarklet, then tap \u201CPaste import\u201D to read the clipboard; if that is blocked, a paste box opens for manual pasting. Updates the catalog only — your team sheet is never overwritten.");
+  document.getElementById("pasteTextLabel").textContent = L(
+    "把書籤複製的全部內容貼在這裡", "Paste everything the bookmarklet copied here");
+  var pasteText = document.getElementById("pasteText");
+  pasteText.placeholder = L("角色\t戰力\t突破\t…（24 欄，含表頭）",
+    "角色\t戰力\t突破\t… (24 columns, header included)");
+  pasteText.setAttribute("aria-label", L(
+    "把書籤複製的全部內容貼在這裡",
+    "Paste everything the bookmarklet copied here"));
+  document.getElementById("pasteConfirmBtn").textContent = L(
+    "匯入貼上的資料", "Import pasted data");
+  document.getElementById("pasteCancelBtn").textContent = L("取消", "Cancel");
   document.getElementById("setupNote").textContent = bookmark
-    ? L("書籤傳入資料存在這台裝置的瀏覽器（localStorage），下次開啟還在；按「清除書籤傳入資料」移除，陣容不受影響。",
-        "Bookmark data is stored in this browser (localStorage) and stays for your next visit; use \u201CClear bookmark data\u201D to remove it — teams are not affected.")
+    ? L("圖鑑資料存在這台裝置的瀏覽器（localStorage），下次開啟還在；按「清除圖鑑資料」移除，陣容不受影響。",
+        "Catalog data is stored in this browser (localStorage) and stays for your next visit; use \u201CClear catalog data\u201D to remove it — teams are not affected.")
       + (linked
         ? L("陣容連結記在這個網址裡，按上方「重新抓取」更新陣容、按「清除陣容連結」移除。",
             " The team link is remembered in this URL — Refresh above updates teams, \u201CClear team link\u201D removes the link.")
         : L("還沒連結陣容用的試算表，隊伍先顯示上次的陣容。",
             " No sheet linked for teams yet — showing the last known teams."))
     : linked
-    ? L("陣容連結記在這個網址裡，收藏或分享網址就會帶著陣容；圖鑑資料只存在傳入的那台裝置瀏覽器裡，不跟著網址走。按「清除陣容連結」移除陣容連結。",
-        "The team link is remembered in this URL — bookmark or share it to keep your teams. Catalog data stays in the browser it was transferred to and does not travel with the URL. Use \u201CClear team link\u201D to remove the team link.")
-    : L("陣容連結會記在這個網址裡，收藏或分享網址就會帶著陣容；圖鑑資料只存在傳入的那台裝置瀏覽器裡，不跟著網址走。",
-        "The team link will be remembered in this URL — bookmark or share it to keep your teams. Catalog data stays in the browser it was transferred to and does not travel with the URL.");
+    ? L("陣容連結記在這個網址裡，收藏或分享網址就會帶著陣容；圖鑑資料存入後只存在這台裝置的瀏覽器裡（手機傳輸時會短暫出現在網址中、讀完立刻清除，清除前不要分享該網址）。按「清除陣容連結」移除陣容連結。",
+        "The team link is remembered in this URL — bookmark or share it to keep your teams. Once stored, catalog data stays only in this browser (during mobile transfer it briefly appears in the URL and is cleaned right after reading — do not share that URL before it is cleaned). Use \u201CClear team link\u201D to remove the team link.")
+    : L("陣容連結會記在這個網址裡，收藏或分享網址就會帶著陣容；圖鑑資料存入後只存在這台裝置的瀏覽器裡（手機傳輸時會短暫出現在網址中、讀完立刻清除，清除前不要分享該網址）。",
+        "The team link will be remembered in this URL — bookmark or share it to keep your teams. Once stored, catalog data stays only in this browser (during mobile transfer it briefly appears in the URL and is cleaned right after reading — do not share that URL before it is cleaned).");
   var err = document.getElementById("setupError");
   if(err.getAttribute("data-zh"))
     err.textContent = L(err.getAttribute("data-zh"), err.getAttribute("data-en"));
@@ -5076,7 +5120,7 @@ function saveBookmarkCache(){
     if(!lastSheetData || dataSource !== "bookmark") return;
     localStorage.setItem(BOOKMARK_CACHE_KEY, JSON.stringify(
       {savedAt:bookmarkSavedAt || Date.now(), sheetId:bookmarkSheetId || "",
-       data:lastSheetData, teams:lastTeamRows || null}));
+       via:bookmarkVia, data:lastSheetData, teams:lastTeamRows || null}));
     bookmarkCacheExists = true;
   }catch(e){}
 }
@@ -5089,8 +5133,11 @@ function fmtSyncTime(ts){
 }
 function setBookmarkSync(){
   var t = fmtSyncTime(bookmarkSavedAt || Date.now());
-  setSync("live", "書籤傳入（單頁版）"+t,
-    "Bookmark transfer (single-tab) "+t);
+  if(bookmarkVia === "paste")
+    setSync("live", "貼上匯入（單頁版）"+t, "Paste import (single-tab) "+t);
+  else
+    setSync("live", "書籤傳入（單頁版）"+t,
+      "Bookmark transfer (single-tab) "+t);
 }
 /* 還沒有圖鑑資料時的狀態列（陣容連結狀態一併寫） */
 function setEmptySync(){
@@ -5100,8 +5147,10 @@ function setEmptySync(){
   else
     setSync("snap", "尚未傳入圖鑑資料", "No catalog data yet");
 }
-/* 套用書籤資料：teamRows 給 null 就保留目前陣容，不清掉既有隊伍 */
-function applyBookmarkData(data, savedAt, teamRows, sheetId){
+/* 套用書籤資料：teamRows 給 null 就保留目前陣容，不清掉既有隊伍；
+   via 記進站方式（transfer／url／paste），狀態列與快取共用 */
+function applyBookmarkData(data, savedAt, teamRows, sheetId, via){
+  bookmarkVia = via === "paste" || via === "url" ? via : "transfer";
   bookmarkSavedAt = savedAt || Date.now();
   if(sheetId) bookmarkSheetId = sheetId;
   lastSheetData = data;
@@ -5166,11 +5215,11 @@ function linkTeamSheet(id){
     if(teams.length)
       showCopyToast(
         dataSource === "bookmark"
-          ? "陣容已從試算表同步（"+teams.length+" 組），圖鑑仍是書籤傳入資料。"
-          : "陣容已從試算表同步（"+teams.length+" 組）。圖鑑請用書籤傳入。",
+          ? "陣容已從試算表同步（"+teams.length+" 組），圖鑑資料不變。"
+          : "陣容已從試算表同步（"+teams.length+" 組）。圖鑑請用書籤傳入或貼上匯入。",
         dataSource === "bookmark"
-          ? "Teams synced from your sheet ("+teams.length+" group(s)); the catalog stays on bookmark data."
-          : "Teams synced from your sheet ("+teams.length+" group(s)). Bring the catalog in with the bookmark.");
+          ? "Teams synced from your sheet ("+teams.length+" group(s)); catalog data unchanged."
+          : "Teams synced from your sheet ("+teams.length+" group(s)). Bring the catalog in with the bookmark or paste import.");
     else
       showCopyToast(
         "已連結陣容表，但「陣容」分頁還是空白的。按隊伍頁「複製預設陣容模板」貼到 A1，再按「重新抓取」。",
@@ -5184,12 +5233,12 @@ function linkTeamSheet(id){
     teamFetching = false; renderSyncText();
   });
 }
-/* 清除書籤傳入資料：只清圖鑑，陣容連結與隊伍保留 */
+/* 清除圖鑑資料：只清圖鑑，陣容連結與隊伍保留 */
 function clearBookmarkData(){
   try{ localStorage.removeItem(BOOKMARK_CACHE_KEY); }catch(e){}
   bookmarkCacheExists = false;
   if(dataSource !== "bookmark"){ renderSetup(false); return; }
-  bookmarkSavedAt = 0;
+  bookmarkSavedAt = 0; bookmarkVia = "transfer";
   lastSheetData = null;
   if(!SHEET_ID && bookmarkSheetId){
     SHEET_ID = bookmarkSheetId; updateSheetParam();
@@ -5199,8 +5248,8 @@ function clearBookmarkData(){
   applyData(FALLBACK);
   renderSetup(true);
   setEmptySync();
-  showCopyToast("已清除書籤傳入資料，陣容保留。",
-    "Bookmark data cleared; teams kept.");
+  showCopyToast("已清除圖鑑資料，陣容保留。",
+    "Catalog data cleared; teams kept.");
 }
 /* 開啟先套本地快取：圖鑑認書籤快取，陣容認快照；之後背景抓陣容更新 */
 function applyCachedOrEmpty(){
@@ -5214,7 +5263,7 @@ function applyCachedOrEmpty(){
     if(SHEET_ID && bm.sheetId && bm.sheetId !== SHEET_ID) bmTeams = null;
     applyBookmarkData(bm.data, bm.savedAt,
       bmTeams || (tcMatches ? tc.teams : null),
-      SHEET_ID || bm.sheetId || bookmarkSheetId);
+      SHEET_ID || bm.sheetId || bookmarkSheetId, bm.via);
     return;
   }
   if(tcMatches && tc.teams){
@@ -7276,14 +7325,14 @@ document.getElementById("resultLine").addEventListener("click", function(e){
 });
 document.getElementById("refreshBtn").addEventListener("click", function(){
   if(teamSheetId()){
-    /* 重新抓取只更新陣容，圖鑑維持書籤傳入 */
+    /* 重新抓取只更新陣容，圖鑑維持傳入／匯入資料 */
     refreshTeams().then(function(ok){
       if(ok) showCopyToast(
         dataSource === "bookmark"
-          ? "陣容已從試算表更新，圖鑑仍是書籤傳入資料。"
+          ? "陣容已從試算表更新，圖鑑資料不變。"
           : "陣容已從試算表更新。",
         dataSource === "bookmark"
-          ? "Teams updated from your sheet; the catalog stays on bookmark data."
+          ? "Teams updated from your sheet; catalog data unchanged."
           : "Teams updated from your sheet.");
       else showCopyToast("「陣容」分頁沒有可讀的組別，先保留目前陣容。",
         "No readable groups in the 陣容 tab — keeping the current teams.");
@@ -7306,11 +7355,191 @@ document.getElementById("setupForm").addEventListener("submit", function(e){
 document.getElementById("sheetClearBtn").addEventListener("click", clearTeamSheet);
 document.getElementById("bookmarkClearBtn").addEventListener("click", clearBookmarkData);
 
-/* ---- 書籤一鍵傳入（gsb 協定）----
+/* ---- 貼上匯入（備援）＋網址帶資料（手機主路）----
+   手機書籤同分頁跳本站，hash #gsb-data=v1.<deflate-raw 壓縮後
+   base64url 的 24 欄 TSV>；讀到立刻 history.replaceState 清回
+   乾淨網址，資料不留在網址列。貼上匯入是備援：按鈕讀剪貼簿，
+   讀不到／內容不對就展開貼上框手動貼。兩條路共用 24 欄解析，
+   只更新圖鑑並存本地快取，陣容試算表不覆蓋、不重新抓取。 */
+function showPasteFallback(focusText){
+  var box = document.getElementById("pasteFallback");
+  box.hidden = false;
+  if(focusText){
+    var ta = document.getElementById("pasteText");
+    ta.focus();
+    try{ ta.scrollIntoView({block:"nearest"}); }catch(e){}
+  }
+}
+function hidePasteFallback(clearText){
+  document.getElementById("pasteFallback").hidden = true;
+  if(clearText) document.getElementById("pasteText").value = "";
+}
+function applyImportedTsv(tsv, via){
+  var data = parseBookmarkTsv(tsv);
+  applyBookmarkData(data, Date.now(), null, teamSheetId(), via);
+  saveBookmarkCache();
+  renderSetup(true);
+  setSetupError("");
+  hidePasteFallback(true);
+  var n = data.acquired.length - 1;
+  if(via === "paste")
+    showCopyToast(
+      "貼上匯入完成（已取得 "+n+" 名），存在這台裝置的瀏覽器裡，陣容不變。",
+      "Paste import done ("+n+" owned), stored in this browser; teams unchanged.");
+  else
+    showCopyToast(
+      "書籤資料已傳入（已取得 "+n+" 名），存在這台裝置的瀏覽器裡，陣容不變。",
+      "Bookmark data received ("+n+" owned), stored in this browser; teams unchanged.");
+  return data;
+}
+var pasteImportBusy = false;
+document.getElementById("pasteImportBtn").addEventListener("click", function(){
+  if(pasteImportBusy) return;
+  var btn = document.getElementById("pasteImportBtn");
+  if(!navigator.clipboard || !navigator.clipboard.readText){
+    showPasteFallback(true);
+    setSetupError(
+      "這個瀏覽器不讓網站直接讀剪貼簿，請在下面貼上框長按貼上，再按「匯入貼上的資料」。",
+      "This browser does not let the site read the clipboard directly — long-press in the paste box below to paste, then tap \u201CImport pasted data\u201D.");
+    return;
+  }
+  pasteImportBusy = true;
+  btn.disabled = true;
+  btn.textContent = L("讀取剪貼簿中…", "Reading clipboard…");
+  navigator.clipboard.readText().then(function(text){
+    if(!text || !String(text).trim()){
+      showPasteFallback(true);
+      setSetupError(
+        "剪貼簿是空的。請先回 BlaBlaLink 按書籤「複製全部」，再回來按「貼上匯入」；或在下面貼上框手動貼上。",
+        "The clipboard is empty. Use \u201CCopy all\u201D in the bookmarklet on BlaBlaLink first, then tap \u201CPaste import\u201D again — or paste manually in the box below.");
+      return;
+    }
+    try{
+      applyImportedTsv(text, "paste");
+    }catch(err){
+      var message = err && err.message ? err.message : String(err);
+      showPasteFallback(true);
+      setSetupError(
+        "剪貼簿裡的內容不是書籤的 24 欄資料（"+message+"）。請回 BlaBlaLink 按書籤「複製全部」，再回來按「貼上匯入」；或在下面貼上框手動貼上。",
+        "The clipboard does not hold the bookmarklet\u2019s 24-column data ("+message+"). Use \u201CCopy all\u201D in the bookmarklet on BlaBlaLink, then tap \u201CPaste import\u201D again — or paste manually in the box below.");
+    }
+  }, function(){
+    showPasteFallback(true);
+    setSetupError(
+      "瀏覽器不讓網站直接讀剪貼簿，請在下面貼上框長按貼上，再按「匯入貼上的資料」。",
+      "The browser blocked direct clipboard reading — long-press in the paste box below to paste, then tap \u201CImport pasted data\u201D.");
+  }).then(function(){
+    pasteImportBusy = false;
+    btn.disabled = false;
+    btn.textContent = L("貼上匯入", "Paste import");
+  });
+});
+document.getElementById("pasteConfirmBtn").addEventListener("click", function(){
+  var ta = document.getElementById("pasteText");
+  if(!ta.value.trim()){
+    setSetupError(
+      "貼上框還是空的，請先長按貼上書籤「複製全部」的內容。",
+      "The paste box is still empty — long-press to paste what \u201CCopy all\u201D copied first.");
+    ta.focus();
+    return;
+  }
+  try{
+    applyImportedTsv(ta.value, "paste");
+  }catch(err){
+    var message = err && err.message ? err.message : String(err);
+    setSetupError(
+      "貼上的資料解析失敗："+message+"。請確認貼的是書籤「複製全部」的全部內容（24 欄，含表頭），不要只貼一部分。",
+      "Could not parse the pasted data: "+message+". Make sure you pasted everything \u201CCopy all\u201D copied (24 columns, header included), not just part of it.");
+    ta.focus();
+  }
+});
+document.getElementById("pasteCancelBtn").addEventListener("click", function(){
+  hidePasteFallback(true);
+  setSetupError("");
+  document.getElementById("pasteImportBtn").focus();
+});
+
+/* 網址帶資料：#gsb-data=v1.<base64url(deflate-raw(24 欄 TSV))>。
+   先把 payload 抓下來、立刻清回乾淨網址，再慢慢解碼解壓；
+   #gsb-paste 是舊版手機書籤（複製後開站），直接展開貼上框備援。 */
+var gsbHashPayload = null, gsbHashPaste = false;
+function captureGsbHash(){
+  var h = String(location.hash || "");
+  var m = /^#gsb-data=(.+)$/.exec(h);
+  if(m) gsbHashPayload = m[1];
+  else if(h === "#gsb-paste") gsbHashPaste = true;
+  else return false;
+  try{
+    history.replaceState(null, "",
+      location.pathname + location.search + hashFor(""));
+  }catch(e){}
+  return true;
+}
+captureGsbHash();
+function base64UrlToBytes(s){
+  var b64 = s.replace(/-/g, "+").replace(/_/g, "/");
+  while(b64.length % 4) b64 += "=";
+  var bin = atob(b64), bytes = new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+function inflateRawText(bytes){
+  if(typeof DecompressionStream === "undefined")
+    return Promise.reject(new Error("這個瀏覽器不支援解壓網址資料"));
+  var ds = new DecompressionStream("deflate-raw");
+  var writer = ds.writable.getWriter();
+  writer.write(bytes);
+  writer.close();
+  return new Response(ds.readable).text();
+}
+function hashImportError(message){
+  showPasteFallback(false);
+  setSetupError(
+    "網址帶來的圖鑑資料讀不出來："+message+"。請回 BlaBlaLink 再按一次書籤「傳到網站看」；還是不行的話，書籤「複製全部」後用下面「貼上匯入」備援。",
+    "Could not read the catalog data from the URL: "+message+". Tap \u201CSend to site\u201D in the bookmarklet on BlaBlaLink again; if it still fails, use \u201CCopy all\u201D then \u201CPaste import\u201D below as a fallback.");
+}
+function importFromHashPayload(payload){
+  var m = /^v1\.([A-Za-z0-9_-]+)$/.exec(payload || "");
+  if(!m || m[1].length > 2000000){
+    hashImportError("網址資料版本或格式不符");
+    return;
+  }
+  var bytes;
+  try{ bytes = base64UrlToBytes(m[1]); }
+  catch(e){ hashImportError("網址資料解碼失敗"); return; }
+  inflateRawText(bytes).then(function(tsv){
+    try{ applyImportedTsv(tsv, "url"); }
+    catch(err){
+      hashImportError(err && err.message ? err.message : String(err));
+    }
+  }, function(err){
+    hashImportError(err && err.message ? err.message : String(err));
+  });
+}
+function handleGsbHashPaste(){
+  showPasteFallback(true);
+  setSetupError(
+    "書籤已「複製全部」的話，按「貼上匯入」讀剪貼簿，或在貼上框長按貼上再按「匯入貼上的資料」。",
+    "If the bookmarklet already copied everything, tap \u201CPaste import\u201D to read the clipboard, or long-press in the paste box and tap \u201CImport pasted data\u201D.");
+}
+window.addEventListener("hashchange", function(){
+  if(!captureGsbHash()) return;
+  if(gsbHashPayload){
+    var payload = gsbHashPayload;
+    gsbHashPayload = null;
+    importFromHashPayload(payload);
+  }else if(gsbHashPaste){
+    gsbHashPaste = false;
+    handleGsbHashPaste();
+  }
+});
+
+/* ---- 書籤一鍵傳入（gsb 協定，桌面 postMessage）----
    BlaBlaLink 書籤 window.open 本站 #gsb-transfer，載入後回 gsb-ready，
    書籤 postMessage gsb-data（單頁版 24 欄 TSV）。只接受
    https://www.blablalink.com 來源、type=gsb-data、game=nikke；
    資料只存這台裝置 localStorage，不上傳任何伺服器。
+   手機改同分頁跳 #gsb-data=v1.… 網址帶資料（見上），貼上匯入備援。
    陣容不跟著傳，仍讀試算表「陣容」分頁、不清掉既有陣容。 */
 var GSB_ORIGIN = "https://www.blablalink.com";
 function gsbAck(ok, error){
@@ -7374,6 +7603,16 @@ if(initRoute.char){
     openLightbox(state.current, {fromHistory:true});
 }
 if(teamSheetId()) refreshTeams();
+/* 網址帶資料在快取／陣容就緒後才套用：只換圖鑑，陣容保留；
+   payload 在上面 captureGsbHash 已抓下並清掉網址 */
+if(gsbHashPayload){
+  var initPayload = gsbHashPayload;
+  gsbHashPayload = null;
+  importFromHashPayload(initPayload);
+}else if(gsbHashPaste){
+  gsbHashPaste = false;
+  handleGsbHashPaste();
+}
 </script>
 </body>
 </html>
