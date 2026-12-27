@@ -1120,7 +1120,9 @@ button.team-member:focus-visible,.team-member.editable:focus-visible{outline:3px
 .tm-remove:hover{background:var(--bad);border-color:#fff}
 .tm-remove:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .team-member.notowned .tm-portrait img{filter:grayscale(.85);opacity:.72}
-.team-member.empty{border-style:dashed;color:var(--muted)}
+/* 空位卡 class 用 tm-empty，不要用 empty：圖鑑空狀態 .empty 有
+   grid-column:1/-1＋大 padding，撞名會讓空位卡撐滿整排變大黑框 */
+.team-member.tm-empty{border-style:dashed;color:var(--muted)}
 .tm-portrait.tm-empty-portrait{display:flex;align-items:center;justify-content:center}
 .tm-empty-plus{font-size:44px;font-weight:300;line-height:1;color:var(--muted);opacity:.65}
 .tm-portrait{display:block;position:relative;aspect-ratio:231/268;background:var(--panel);overflow:hidden;flex:none}
@@ -1145,7 +1147,7 @@ button.team-member:focus-visible,.team-member.editable:focus-visible{outline:3px
 .tm-type{position:absolute;right:2px;top:6px;z-index:2}
 .team-member.editable .tm-type{top:40px}
 .tm-body{padding:8px 6px 10px;display:flex;flex-direction:column;gap:4px;align-items:center;min-width:0;flex:1}
-.team-member.empty .tm-change,.team-member.empty .tm-power{margin-top:auto}
+.team-member.tm-empty .tm-change,.team-member.tm-empty .tm-power{margin-top:auto}
 .tm-name{font-weight:900;font-size:13.5px;line-height:1.35;max-width:100%}
 .mq{overflow:hidden;white-space:nowrap}
 .mq-inner{display:inline-flex;max-width:100%;white-space:nowrap}
@@ -1339,7 +1341,7 @@ body.no-data .controls,body.no-data .listbar,body.no-data #grid{display:none}
  </section>
 </div>
 
-<div class="version-badge" aria-label="網站版本">v2026.12.27-9</div>
+<div class="version-badge" aria-label="網站版本">v2026.12.27-10</div>
 
 <div class="info-modal" id="infoModal" hidden role="dialog" aria-modal="true" aria-labelledby="infoTitle">
   <div class="info-card">
@@ -5136,7 +5138,7 @@ function teamMemberHtml(team, slot, name, editing){
                : '<span class="tm-power">'+L("尚未填寫","Not set yet")+'</span>') +
       '</span>';
   }
-  var cls = "team-member" + (ch && !ch.mine.owned ? " notowned" : "") + (ch ? "" : " empty") +
+  var cls = "team-member" + (ch && !ch.mine.owned ? " notowned" : "") + (ch ? "" : " tm-empty") +
     (editing ? " editable" : "");
   if(editing){
     /* 編輯卡用 div（內含減號 button，不能 button 包 button）；
@@ -5798,7 +5800,7 @@ function renderPickerList(q){
   var teamNamesNow = state.teamEdit ? state.teamEdit.names : [];
   document.getElementById("pickerList").innerHTML =
     (multi ? "" :
-    '<button type="button" class="team-member empty picker-card" data-pick="">' +
+    '<button type="button" class="team-member tm-empty picker-card" data-pick="">' +
       '<span class="tm-portrait tm-empty-portrait">' +
       '<span class="tm-empty-plus" aria-hidden="true">×</span></span>' +
       '<span class="tm-body"><span class="tm-name picker-clear-name">'+
