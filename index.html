@@ -1382,7 +1382,7 @@ body.no-data .controls,body.no-data .listbar,body.no-data #grid{display:none}
  </section>
 </div>
 
-<div class="version-badge" aria-label="網站版本">v2026.12.27-16</div>
+<div class="version-badge" aria-label="網站版本">v2026.12.27-17</div>
 
 <div class="info-modal" id="infoModal" hidden role="dialog" aria-modal="true" aria-labelledby="infoTitle">
   <div class="info-card">
@@ -2138,6 +2138,8 @@ var state = {
   view: parseRoute(location.hash).view,
   page: parseRoute(location.hash).page, /* catalog 圖鑑／teams 隊伍，hash #/teams */
   teams: null,      /* 陣容分頁解析結果；null＝尚未抓到或表上沒有陣容分頁 */
+  teamSheetStatus: "unknown", /* unknown 未抓／missing 抓不到分頁／blank 分頁空白／
+                                 unparsed 有資料但讀不到組別／ok 有組別 */
   sheetMode: null,  /* 目前讀的格式：single 單頁版（資料分頁）／multi 分頁版；null＝尚未載入 */
   teamEdit: null,   /* 編輯中 {purpose, names[5]} 草稿，未儲存前不動原資料 */
   teamMsg: {},      /* 各隊訊息 purpose → {kind, zh, en} */
@@ -4982,6 +4984,7 @@ function applyCachedOrEmpty(){
     lastSheetData = saved.data;
     lastTeamRows = saved.teams || null;
     state.teams = parseTeams(saved.teams);
+    state.teamSheetStatus = teamSheetStatusOf(saved.teams, state.teams);
     showingCache = true;
     applyData(saved.data);
   }else{
@@ -4993,7 +4996,8 @@ function clearSheet(){
   SHEET_ID = "";
   try{ localStorage.removeItem(SHEET_CACHE_KEY); }catch(e){}
   showingCache = false; lastTeamRows = null; lastSheetData = null;
-  state.teams = null; state.teamEdit = null; state.teamMsg = {};
+  state.teams = null; state.teamSheetStatus = "unknown";
+  state.teamEdit = null; state.teamMsg = {};
   updateSheetParam();
   setSetupError("");
   state.q = ""; state.tiers = [];
@@ -5019,24 +5023,36 @@ function loadLive(candidateId){
   var cacheSuffix = sheetModeSuffix(state.sheetMode);
   setSync("", showingCache ? "顯示本地快取"+cacheSuffix[0]+"，正在抓最新資料…" : "正在抓最新資料…",
     showingCache ? "Showing local cache"+cacheSuffix[1]+", fetching latest data…" : "Fetching latest data…");
-  /* 雙輸入：六個分頁一起抓、缺的當 null，再由 resolveSheetData 偵測——
-     「資料」表頭符合單頁版 24 欄就用單頁版，否則分頁版；「陣容」兩種都照舊讀 */
+  /* 雙輸入：先抓「資料」＋「陣容」——「資料」表頭符合單頁版 24 欄就用
+     單頁版，不再同時抓四個不存在的分頁添亂（gviz 分頁不存在時不會報錯、
+     會默默回第一個分頁，多抓只會混淆）；不是單頁版才補抓分頁版四頁。
+     「陣容」走 fetchTeamSheet：驗表頭、抓到別的分頁就重抓。 */
   return Promise.all([
     fetchSheet("資料",1,targetId).catch(function(){ return null; }),
-    fetchSheet("角色清單",0,targetId).catch(function(){ return null; }),
-    fetchSheet("已取得",1,targetId).catch(function(){ return null; }),
-    fetchSheet("未取得",1,targetId).catch(function(){ return null; }),
-    fetchSheet("詞條",2,targetId).catch(function(){ return null; }),
-    fetchSheet("陣容",1,targetId).catch(function(){ return null; })
-  ]).then(function(parts){
-    var data = resolveSheetData({single:parts[0], catalog:parts[1],
-      acquired:parts[2], not_acquired:parts[3], lines:parts[4]});
+    fetchTeamSheet(targetId)
+  ]).then(function(first){
+    var singleData = resolveSheetData({single:first[0]});
+    if(singleData) return {data:singleData, teamRows:first[1]};
+    return Promise.all([
+      fetchSheet("角色清單",0,targetId).catch(function(){ return null; }),
+      fetchSheet("已取得",1,targetId).catch(function(){ return null; }),
+      fetchSheet("未取得",1,targetId).catch(function(){ return null; }),
+      fetchSheet("詞條",2,targetId).catch(function(){ return null; })
+    ]).then(function(parts){
+      return {data:resolveSheetData({single:first[0], catalog:parts[0],
+        acquired:parts[1], not_acquired:parts[2], lines:parts[3]}),
+        teamRows:first[1]};
+    });
+  }).then(function(result){
+    var data = result.data;
     if(!data) throw new Error("資料格式不符");
     SHEET_ID = targetId;
     updateSheetParam();
     lastSheetData = data;
-    lastTeamRows = parts[5] || null;
-    state.teams = parseTeams(parts[5]);
+    state.teams = parseTeams(result.teamRows);
+    state.teamSheetStatus = teamSheetStatusOf(result.teamRows, state.teams);
+    /* 抓到別的分頁（teams null）不存進快取，免得下次開啟先顯示錯資料 */
+    lastTeamRows = state.teams == null ? null : (result.teamRows || null);
     showingCache = false;
     saveSheetCache(data, lastTeamRows);
     applyData(data);
@@ -5125,13 +5141,15 @@ var TEAM_CATS = [
 ];
 function teamCatOf(purpose){
   var p = String(purpose || "");
-  if(/單人突襲/.test(p)) return "solo";
-  if(/推圖|一般/.test(p)) return "general";
-  if(/異攔|異常|攔截/.test(p)) return "anomaly";
-  if(/主線|boss/i.test(p)) return "boss";
-  if(/推塔|企業塔/.test(p) || (/(極樂淨土|米西利斯|泰特拉|朝聖者)/.test(p) && /塔/.test(p)))
+  /* 具體分類先判：「主線推圖」歸主線 BOSS、「異攔推圖」歸異攔，
+     「推圖（暫用）／一般推圖／推圖暫用」才歸一般推圖；簡體寫法也認 */
+  if(/單人突襲|单人突袭/.test(p)) return "solo";
+  if(/異攔|异拦|異常|异常|攔截|拦截/.test(p)) return "anomaly";
+  if(/主線|主线|boss/i.test(p)) return "boss";
+  if(/推塔|企業塔|企业塔/.test(p) || (/(極樂淨土|米西利斯|泰特拉|朝聖者)/.test(p) && /塔/.test(p)))
     return "tower";
-  if(/競技場/.test(p)) return "arena";
+  if(/競技場|竞技场/.test(p)) return "arena";
+  if(/推圖|推图|一般/.test(p)) return "general";
   return "other";
 }
 /* 單人突襲：五代碼各五隊共25隊，用途固定「單人突襲＋代碼＋1~5」
@@ -5161,19 +5179,66 @@ function ensureSoloTeams(){
     }
   });
 }
+/* 解析「陣容」分頁。回傳 null＝這包根本不是陣容（抓取失敗，或 gviz 在
+   分頁不存在時默默回的第一個分頁，如單頁版的「資料」）；回傳 []＝有抓到
+   陣容分頁、但裡面沒有組別（空白或只有表頭）；有組別回組別陣列。
+   容忍：表頭不在第一列（上方空列）、完全沒表頭（A1 直接是用途，gviz
+   headers=1 會把第一組當表頭列、這裡把它救回來）、用途每列都填。 */
 function parseTeams(rows){
   if(!rows || !rows.length) return null;
-  var map = headerMap(rows);
-  var pCol = colOf(map, ["用途"], 0), nCol = colOf(map, ["名稱"], 1),
-      noteCol = colOf(map, ["備註"], 17);
+  var pCol = 0, nCol = 1, noteCol = 17, start = -1, i, j;
+  for(i=0;i<Math.min(rows.length,6) && start<0;i++){
+    for(j=0;j<Math.min((rows[i]||[]).length,8);j++){
+      if(cell(rows[i], j) === "用途"){
+        pCol = j;
+        var head = rows[i] || [];
+        nCol = pCol + 1; noteCol = 17;
+        for(var h=0;h<head.length;h++){
+          if(cell(head,h) === "名稱") nCol = h;
+          if(cell(head,h) === "備註") noteCol = h;
+        }
+        start = i + 1;
+        break;
+      }
+    }
+  }
+  if(start < 0){
+    /* 沒找到「用途」表頭：先分清楚是空白分頁、別的分頁、還是無表頭陣容 */
+    var firstIdx = -1;
+    for(i=0;i<rows.length;i++){
+      if((rows[i]||[]).some(function(c){ return String(c==null?"":c).trim(); })){
+        firstIdx = i; break;
+      }
+    }
+    if(firstIdx < 0) return []; /* 整頁空白 */
+    var wrongHead = {"角色":1,"戰力":1,"名稱":1,"突破":1,"極限突破":1,
+      "評價":1,"爆裂":1,"代碼":1,"武器":1,"類型":1,"企業":1,"隸屬":1,
+      "部隊":1,"收藏品":1,"珍藏品":1,"技能1":1,"造型編號":1,"頭盔":1};
+    var firstRow = rows[firstIdx] || [];
+    for(j=0;j<firstRow.length;j++)
+      if(wrongHead[cell(firstRow,j)]) return null; /* 資料／已取得等別的分頁 */
+    /* A 欄一整排都是角色名＝抓到角色清單／資料內容，不是陣容用途 */
+    var inCatalog = {};
+    BUILTIN_CATALOG.forEach(function(r){ inCatalog[cell(r,0)] = true; });
+    var nameLike = 0;
+    rows.forEach(function(r){ if(inCatalog[cell(r,0)]) nameLike++; });
+    if(nameLike >= 5) return null;
+    /* 無表頭陣容：第一列就是第一組，A 用途 B 名稱 */
+    start = firstIdx; pCol = 0; nCol = 1; noteCol = 17;
+    while(pCol < firstRow.length && !cell(firstRow,pCol)) pCol++;
+    nCol = pCol + 1;
+  }
   var teams = [];
-  for(var i=1;i<rows.length;i++){
+  for(i=start;i<rows.length;i++){
     var purpose = cell(rows[i], pCol);
     if(!purpose) continue;
+    if(purpose === "用途" && cell(rows[i], nCol) === "名稱") continue;
     var members = [];
     for(var k=0;k<5;k++){
       var r = rows[i+k];
-      if(k>0 && cell(r, pCol)) break;
+      var p = cell(r, pCol);
+      /* 用途只寫第一列、或每列都填同一用途，都算同一組成員 */
+      if(k>0 && p && p !== purpose) break;
       members.push({name: cell(r, nCol), note: cell(r, noteCol)});
     }
     var consumed = members.length;
@@ -5186,6 +5251,38 @@ function parseTeams(rows){
     i += consumed - 1;
   }
   return teams;
+}
+/* 陣容分頁狀態：讓提示分得清沒抓到分頁／分頁空白／有資料但讀不到組別 */
+function teamSheetStatusOf(rows, teams){
+  if(teams == null) return "missing";
+  if(teams.length) return "ok";
+  var hasContent = (rows || []).some(function(r){
+    var cells = (r || []).map(function(c){
+      return String(c==null?"":c).trim(); }).filter(Boolean);
+    return cells.length && !(cells.length <= 2 &&
+      cells.indexOf("用途") >= 0 && cells.indexOf("名稱") >= 0);
+  });
+  return hasContent ? "unparsed" : "blank";
+}
+/* 抓「陣容」分頁並驗證：gviz 在分頁不存在（或名稱對不上）時不報錯、
+   默默回第一個分頁，單頁版就會把「資料」當陣容解析成一堆角色名組別、
+   一般推圖變 0。抓到的不是陣容就隔一下重抓，最多三次；真的沒有這個
+   分頁時回最後一次的結果，由 parseTeams 判 null、提示檢查分頁名稱。 */
+function fetchTeamSheet(targetId){
+  var attempts = 0;
+  function attempt(){
+    attempts++;
+    return fetchSheet("陣容",1,targetId)
+      .catch(function(){ return null; })
+      .then(function(rows){
+        if(parseTeams(rows) != null) return rows;
+        if(attempts >= 3 || (rows == null && attempts >= 2)) return rows;
+        return new Promise(function(resolve){
+          setTimeout(resolve, 900 * attempts);
+        }).then(attempt);
+      });
+  }
+  return attempt();
 }
 function setPage(page, push){
   var changed = state.page !== page;
@@ -5741,6 +5838,25 @@ function bossCardsHtml(groups){
     return codedTeamHtml(t, code, esc(L(code, tr(code))));
   }).join("");
 }
+/* 分類是空的時，提示要分得清：分頁空白／有資料但讀不到組別／
+   有組別但沒歸到這一分類（列出已讀到的用途，方便對照） */
+function teamEmptyHint(cat){
+  if(state.teamSheetStatus === "blank")
+    return L("已讀到「陣容」分頁，但裡面是空白的（只有表頭、還沒有組別），不是抓不到。按上方「複製陣容文字」，把預設組別貼到「陣容」分頁 A1、填上名稱，再按「重新抓取」，隊伍就會出現在這裡。",
+      "The 陣容 tab loaded but is blank (header only, no groups yet) — it is not a loading failure. Tap Copy team text above, paste the preset groups at A1 of the 陣容 tab, fill in names, then tap Refresh.");
+  if(state.teamSheetStatus === "unparsed")
+    return L("已讀到「陣容」分頁、裡面也有資料，但讀不到組別。確認格式：第一列 A 用途、B 名稱（或 A1 直接寫用途），每組 A 欄只在第一列寫用途（例如一般推圖）、B 欄五列填名稱。改好後按上方「重新抓取」。",
+      "The 陣容 tab loaded and has data, but no groups could be read. Check the format: row 1 is A 用途 / B 名稱 (or put the purpose directly in A1); each group writes its purpose in column A on its first row only (e.g. 一般推圖) with five names in column B. Fix it and tap Refresh above.");
+  var real = (state.teams || []).filter(function(t){
+    return !(t.soloPreset && t.isNew); });
+  if(real.length){
+    var names = real.slice(0,10).map(function(t){ return t.purpose; }).join("、") +
+      (real.length > 10 ? "…" : "");
+    return L("已從「陣容」分頁讀到 "+real.length+" 組（用途："+names+"），但沒有歸到這一分類的組。"+cat.hintZh,
+      "Read "+real.length+" group(s) from the 陣容 tab ("+names+"), but none belong to this category. "+cat.hintEn);
+  }
+  return L(cat.hintZh, cat.hintEn);
+}
 function renderTeams(){
   var body = document.getElementById("teamsBody");
   if(!body) return;
@@ -5759,10 +5875,10 @@ function renderTeams(){
   if(state.teams == null){
     body.innerHTML = '<p class="team-empty">'+L(
       SHEET_ID
-        ? "你的試算表還沒有「陣容」分頁（或還沒讀到）。按上方「複製陣容文字」，在你的表新增一個叫「陣容」的分頁、把文字貼到 A1，再按上方「重新抓取」，隊伍就會出現在這裡。之後在這裡編輯隊伍、按儲存，也會跳出整份陣容文字讓你貼回 A1 存檔。"
+        ? "圖鑑已同步，但抓不到「陣容」分頁：分頁可能不存在，或名稱不完全是「陣容」（多空格、多了「的副本」等字樣都不行，Google 抓不到時會默默回第一個分頁、網站已擋下不當隊伍讀）。確認分頁名稱正好是「陣容」後按上方「重新抓取」；還沒有這個分頁的話，按上方「複製陣容文字」，新增「陣容」分頁、貼到 A1，再重新抓取。"
         : "先在圖鑑頁貼上你的試算表連結，隊伍會從你表上的「陣容」分頁讀進來。還沒有「陣容」分頁的話，按上方「複製陣容文字」，在你的表新增「陣容」分頁、貼到 A1，再重新抓取。",
       SHEET_ID
-        ? "Your sheet has no 陣容 tab yet (or it has not loaded). Tap Copy team text above, add a tab named 陣容 to your sheet, paste the text at A1, then tap Refresh — your teams will appear here. Editing a team here and saving also pops up the full team text to paste back at A1."
+        ? "The catalog synced, but the 陣容 tab could not be loaded: it may not exist, or its name is not exactly \u201C陣容\u201D (extra spaces or words will not match; Google silently returns the first tab instead, which the site now rejects rather than reading as teams). Rename the tab to exactly 陣容 and tap Refresh above; if you do not have the tab yet, tap Copy team text, add a 陣容 tab, paste at A1, and refresh."
         : "Link your sheet on the Catalog page first; teams are read from its 陣容 tab. If you do not have that tab yet, tap Copy team text above, add a 陣容 tab to your sheet, paste at A1, and refresh.")+'</p>';
     return;
   }
@@ -5778,7 +5894,7 @@ function renderTeams(){
          : cat.key==="anomaly" ? anomalyCardsHtml(groups)
          : cat.key==="boss" ? bossCardsHtml(groups)
          : groups.map(function(t){ return teamCardHtml(t); }).join(""))
-      : '<p class="team-empty">'+esc(L(cat.hintZh,cat.hintEn))+'</p>');
+      : '<p class="team-empty">'+esc(teamEmptyHint(cat))+'</p>');
   markLoadedImages();
   setupMarquees();
 }
@@ -5814,6 +5930,7 @@ function addTeamGroup(rawName){
   var team = {purpose:name, startRow:0, isNew:true,
     members:[0,1,2,3,4].map(function(){ return {name:"", note:""}; })};
   state.teams.push(team);
+  state.teamSheetStatus = "ok";
   state.teamAddDraft = "";
   state.teamAddMsg = null;
   /* 組名含分類關鍵字就跳到該分類，免得新組在「其他」裡消失 */
@@ -5926,6 +6043,7 @@ function saveTeam(team){
   var names = state.teamEdit.names.slice();
   team.members.forEach(function(m,i){ m.name = names[i]; });
   team.isNew = false;
+  state.teamSheetStatus = "ok";
   state.teamEdit = null;
   if(lastSheetData){
     lastTeamRows = [["用途","名稱"]].concat(teamsTsv().split("\n").slice(1)
