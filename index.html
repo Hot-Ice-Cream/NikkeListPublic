@@ -721,7 +721,7 @@ table.cmp .skillbar-wrap{padding-top:8px}
 .line-group h3 .group-tag{font-size:12px;font-weight:900;padding:2px 9px;border-radius:999px}
 .main-group h3 .group-tag{background:var(--warn-bg);color:var(--warn);border:1px solid var(--accent)}
 .sub-group h3 .group-tag{background:#bfe1f6;color:#0a53a8;border:1px solid #0a53a8}
-.line-group .none-note{color:var(--muted);font-size:14px;margin:0}
+.line-group .none-note,.panel>.none-note{color:var(--muted);font-size:14px;margin:0}
 .recchip.sub-miss{border-color:var(--warn);background:var(--warn-bg)}
 .lines li.rec-main{border-color:var(--accent);background:var(--warn-bg)}
 .lines li.rec-sub{border-color:var(--info);background:var(--info-bg)}
@@ -755,13 +755,12 @@ table.cmp .skillbar-wrap{padding-top:8px}
 .verdict .v-lines .sub-line{color:var(--muted);font-size:14.5px}
 .line-verdicts{display:flex;gap:7px;flex-wrap:wrap;margin:2px 0 4px}
 
-/* 詞條總和：四件裝備依種類加總，九種全列（無此詞條顯示 0、淡化） */
+/* 詞條總和：四件裝備依種類加總，只列實際有的種類（0.00%／0 條不顯示） */
 .panel h2 .lt-sub{font-size:13px;color:var(--muted);font-weight:700;margin-left:8px}
 .line-totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 .line-total{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .line-total.rec-main{border-color:var(--accent);background:var(--warn-bg)}
 .line-total.rec-sub{border-color:var(--info);background:var(--info-bg)}
-.line-total.zero{opacity:.55}
 .line-total .lt-name{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:900;color:var(--muted)}
 .line-total .line-badge{font-size:11px;font-weight:900;padding:1px 6px;border-radius:4px}
 .line-total.rec-main .line-badge{background:var(--accent);color:var(--accent-ink)}
@@ -1517,7 +1516,7 @@ body.no-data .controls,body.no-data .listbar,body.no-data #grid{display:none}
  </section>
 </div>
 
-<div class="version-badge" aria-label="網站版本">v2026.12.27-29</div>
+<div class="version-badge" aria-label="網站版本">v2026.12.28-1</div>
 <div class="copy-toast" id="copyToast" role="status" aria-live="polite"></div>
 
 <div class="info-modal" id="infoModal" hidden role="dialog" aria-modal="true" aria-labelledby="infoTitle">
@@ -3154,7 +3153,7 @@ function equipHtml(ch){
     }
     if(!recTypes[i.type] || !i.sub) recTypes[i.type] = i.sub ? "sub" : "main";
   });
-  /* 詞條總和：四件裝備所有詞條依種類分別加總（總數值＋條數），九種全列 */
+  /* 詞條總和：四件裝備所有詞條依種類分別加總（總數值＋條數），只列實際有的種類 */
   var totals = {}, totalCount = 0;
   LINE_TYPES.forEach(function(t){ totals[t] = {sum:0, count:0}; });
   ch.lines.forEach(function(part){ part.forEach(function(l){
@@ -3166,15 +3165,16 @@ function equipHtml(ch){
   var totalsHtml = '<div class="panel"><h2>'+L("詞條總和","Line Totals")+
     '<span class="lt-sub">'+L("四件裝備共 "+totalCount+" 條",
       totalCount+(totalCount===1?" line":" lines")+" across 4 gear pieces")+'</span></h2>' +
-    '<div class="line-totals">' + LINE_TYPES.concat(Object.keys(totals).filter(function(t){
-      return LINE_TYPES.indexOf(t) < 0; })).map(function(t){
+    (totalCount ? '<div class="line-totals">' + LINE_TYPES.concat(Object.keys(totals).filter(function(t){
+      return LINE_TYPES.indexOf(t) < 0; })).filter(function(t){
+      return totals[t].count > 0; }).map(function(t){
       var d = totals[t], kind = recTypes[t];
       var badge = kind ? '<span class="line-badge">'+(kind==="main"?L("主","Main"):L("副","Sub"))+'</span>' : "";
-      return '<div class="line-total'+(kind?" rec-"+kind:"")+(d.count?"":" zero")+'">' +
+      return '<div class="line-total'+(kind?" rec-"+kind:"")+'">' +
         '<div class="lt-name">'+esc(tr(t))+badge+'</div>' +
         '<div class="lt-val">'+d.sum.toFixed(2)+'%</div>' +
         '<div class="lt-count">'+L(d.count+" 條", d.count+(d.count===1?" line":" lines"))+'</div></div>';
-    }).join("") + '</div></div>';
+    }).join("") + '</div>' : '<p class="none-note">'+L("無詞條","No lines")+'</p>') + '</div>';
   function groupHtml(group, isSub){
     if(group.hide) return "";
     var cls = isSub ? "sub-group" : "main-group";
