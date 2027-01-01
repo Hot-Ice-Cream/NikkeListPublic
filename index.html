@@ -1531,7 +1531,7 @@ body.no-data .controls,body.no-data .listbar,body.no-data #grid{display:none}
  </section>
 </div>
 
-<div class="version-badge" aria-label="網站版本">v2027.01.01-1</div>
+<div class="version-badge" aria-label="網站版本">v2027.01.01-2</div>
 <div class="copy-toast" id="copyToast" role="status" aria-live="polite"></div>
 
 <div class="info-modal" id="infoModal" hidden role="dialog" aria-modal="true" aria-labelledby="infoTitle">
@@ -2187,6 +2187,12 @@ var bookmarkSavedAt = 0; /* 圖鑑傳入／匯入時間（ms），狀態列顯�
 var bookmarkVia = "transfer"; /* 圖鑑進站方式：transfer 書籤傳入／url 網址帶資料／paste 貼上匯入 */
 var bookmarkSheetId = ""; /* 陣容讀的那張表（網址 ?sheet= 之外的記憶來源） */
 var teamFetching = false; /* 正在抓「陣容」分頁，狀態列按鈕顯示抓取中 */
+var teamInitialLoading = false; /* 開頁陣容載入中：先空著、不秀上次快照，抓到新資料才顯示 */
+var pendingTeamCache = null; /* 上次陣容快照 {rows, savedAt}：先扣住，抓取失敗才當備援顯示 */
+var teamDataStale = false; /* 目前顯示的陣容是上次備援（抓取失敗），畫面要標示 */
+var teamFallbackSavedAt = 0; /* 備援陣容的時間（ms），標示用 */
+var teamFetchedAt = 0; /* 最近一次成功抓到陣容的時間（ms） */
+var teamFetchSeq = 0; /* 陣容抓取序號：只認最後一次，舊抓取回來不覆蓋 */
 var removeTarget = null; /* 移除確認彈窗目前的組別 */
 var FOOTER_ZH = null;
 var FOOTER_EN = "Tier recommendations, investment and CP come from the bookmark transfer or paste import (stored in this browser; tier / Burst / code / weapon / class / manufacturer come from the built-in catalog) and are never synced from a sheet. The sheet link is only for teams: the \u201C陣容\u201D tab is read on open and on Refresh, and transfers / imports never overwrite your teams. " +
@@ -2251,7 +2257,9 @@ function applyStaticLang(){
 }
 function renderSyncText(){
   document.getElementById("syncDot").className = "dot" + (syncState.kind ? " " + syncState.kind : "");
-  document.getElementById("syncText").textContent = L(syncState.zh, syncState.en);
+  document.getElementById("syncText").textContent = L(syncState.zh, syncState.en) +
+    (teamInitialLoading ? L("・陣容載入中", " · teams loading")
+     : teamDataStale ? L("・陣容為上次備援", " · teams are last-known backup") : "");
   var btn = document.getElementById("refreshBtn");
   btn.disabled = teamFetching || !syncState.kind;
   btn.textContent = teamFetching || !syncState.kind ? L("抓取中…", "Fetching…")
@@ -5231,8 +5239,8 @@ function renderSetup(setInput){
       + (linked
         ? L("陣容連結記在這個網址裡，按上方「重新抓取」更新陣容、按「清除陣容連結」移除。",
             " The team link is remembered in this URL — Refresh above updates teams, \u201CClear team link\u201D removes the link.")
-        : L("還沒連結陣容用的試算表，隊伍先顯示上次的陣容。",
-            " No sheet linked for teams yet — showing the last known teams."))
+        : L("還沒連結陣容用的試算表；若有上次陣容，會標示為備援顯示。",
+            " No sheet linked for teams yet — any last-known teams are shown labeled as a backup."))
     : linked
     ? L("陣容連結記在這個網址裡，收藏或分享網址就會帶著陣容；圖鑑資料存入後只存在這台裝置的瀏覽器裡（手機傳輸時會短暫出現在網址中、讀完立刻清除，清除前不要分享該網址）。按「清除陣容連結」移除陣容連結。",
         "The team link is remembered in this URL — bookmark or share it to keep your teams. Once stored, catalog data stays only in this browser (during mobile transfer it briefly appears in the URL and is cleaned right after reading — do not share that URL before it is cleaned). Use \u201CClear team link\u201D to remove the team link.")
@@ -5243,9 +5251,11 @@ function renderSetup(setInput){
     err.textContent = L(err.getAttribute("data-zh"), err.getAttribute("data-en"));
 }
 
-/* 本地快取：圖鑑只認書籤傳入快取（存這台裝置瀏覽器）；陣容另外存
-   一份快照＋來源表，開啟先顯示、背景抓「陣容」分頁更新。舊版試算表
-   快取（含圖鑑成績）只沿用陣容與表 ID，圖鑑不再從表同步。 */
+/* 本地快取：圖鑑只認書籤傳入快取（使用者主動傳入，存這台裝置瀏覽器、
+   下次開啟照常顯示）；陣容另外存一份快照＋來源表，但開頁不先秀舊
+   陣容：先載入中、抓到「陣容」分頁新資料才顯示，抓取失敗才把快照
+   當備援顯示並標示。舊版試算表快取（含圖鑑成績）只沿用陣容與表 ID，
+   圖鑑不再從表同步。 */
 var SHEET_CACHE_KEY = "nikkeTemplateSheetCacheV1"; /* 陣容快取，沿用舊 key */
 var lastTeamRows = null, lastSheetData = null; /* lastSheetData＝書籤圖鑑資料 */
 function isValidSheetData(data){
@@ -5269,17 +5279,20 @@ function readTeamCache(){
     var teams = Array.isArray(saved.teams) ? saved.teams : null;
     if(teams && !teams.every(function(r){ return Array.isArray(r); })) teams = null;
     if(!saved.sheetId && !teams) return null;
-    return {sheetId: saved.sheetId || "", teams: teams};
+    return {sheetId: saved.sheetId || "", teams: teams,
+      savedAt: saved.savedAt || 0};
   }catch(e){ return null; }
 }
 function saveTeamCache(){
   try{
+    /* 開頁陣容還在載入、快照扣著還沒顯示時，存檔不可把快照洗成空的 */
     localStorage.setItem(SHEET_CACHE_KEY, JSON.stringify(
-      {sheetId: teamSheetId(), savedAt: Date.now(), teams: lastTeamRows || null}));
+      {sheetId: teamSheetId(), savedAt: Date.now(),
+       teams: lastTeamRows || (pendingTeamCache ? pendingTeamCache.rows : null)}));
   }catch(e){}
 }
 /* 書籤傳入快取：不綁 sheetId，裸網址開啟也要在；含當下陣容快照與
-   陣容來源表，下次開啟圖鑑＋隊伍一起回來 */
+   陣容來源表，下次開啟圖鑑照常顯示、陣容先載入新資料（失敗才備援） */
 var BOOKMARK_CACHE_KEY = "nikkeTemplateBookmarkCacheV1";
 var bookmarkCacheExists = false;
 /* 陣容來源表：網址 ?sheet= 優先，其次書籤快取記的、再其次陣容快取 */
@@ -5313,7 +5326,8 @@ function saveBookmarkCache(){
     if(!lastSheetData || dataSource !== "bookmark") return;
     localStorage.setItem(BOOKMARK_CACHE_KEY, JSON.stringify(
       {savedAt:bookmarkSavedAt || Date.now(), sheetId:bookmarkSheetId || "",
-       via:bookmarkVia, data:lastSheetData, teams:lastTeamRows || null}));
+       via:bookmarkVia, data:lastSheetData,
+       teams:lastTeamRows || (pendingTeamCache ? pendingTeamCache.rows : null)}));
     bookmarkCacheExists = true;
   }catch(e){}
 }
@@ -5355,38 +5369,79 @@ function applyBookmarkData(data, savedAt, teamRows, sheetId, via){
   applyData(data, "bookmark");
   setBookmarkSync();
 }
-/* 更新陣容：只抓「陣容」分頁；抓不到／空白／讀不到組別都不洗掉
-   既有陣容。回傳 true＝有讀到組別 */
+/* 陣容抓取失敗時的備援：把開頁扣住的上次快照顯示出來並標示；
+   已經在顯示陣容（手動重新抓取失敗）就維持原陣容、改標備援 */
+function showTeamFallback(){
+  teamInitialLoading = false;
+  if(pendingTeamCache){
+    var rows = pendingTeamCache.rows;
+    teamFallbackSavedAt = pendingTeamCache.savedAt || 0;
+    pendingTeamCache = null;
+    lastTeamRows = rows;
+    state.teams = parseTeams(rows);
+    state.teamSheetStatus = teamSheetStatusOf(rows, state.teams);
+    teamDataStale = true;
+    renderTeams(); renderSyncText();
+    return true;
+  }
+  if(state.teams && state.teams.length){
+    if(!teamDataStale) teamFallbackSavedAt = teamFetchedAt || 0;
+    teamDataStale = true;
+    renderTeams(); renderSyncText();
+    return true;
+  }
+  /* 沒有備援可秀：結束載入中，隊伍頁改顯示抓不到／未連結提示 */
+  renderTeams(); renderSyncText();
+  return false;
+}
+/* 更新陣容：只抓「陣容」分頁；開頁先載入中、不秀上次快照，抓到新
+   資料才顯示；抓不到／空白／讀不到組別都不洗掉既有陣容，改顯示
+   上次陣容備援並標示。回傳 true＝有讀到組別 */
 function refreshTeams(){
   var id = teamSheetId();
   if(!id) return Promise.resolve(false);
+  var seq = ++teamFetchSeq;
   teamFetching = true; renderSyncText();
   return fetchTeamSheet(id).then(function(rows){
+    if(seq !== teamFetchSeq) return false; /* 已有更新的一次抓取，舊結果不覆蓋 */
     var teams = parseTeams(rows);
-    var hasTeams = !!(state.teams && state.teams.length);
+    var pendingTeams = pendingTeamCache ? parseTeams(pendingTeamCache.rows) : null;
+    var hasTeams = !!(state.teams && state.teams.length) ||
+      !!(pendingTeams && pendingTeams.length);
     if(teams == null){
-      if(!hasTeams){
+      if(!showTeamFallback()){
         state.teams = null; state.teamSheetStatus = "missing";
         renderTeams();
       }
       return false;
     }
-    if(!teams.length && hasTeams) return false;
+    if(!teams.length && hasTeams){ showTeamFallback(); return false; }
     bookmarkSheetId = id;
     state.teams = teams;
     state.teamSheetStatus = teamSheetStatusOf(rows, teams);
     lastTeamRows = rows;
+    pendingTeamCache = null;
+    teamInitialLoading = false;
+    teamDataStale = false;
+    teamFallbackSavedAt = 0;
+    teamFetchedAt = Date.now();
     saveTeamCache();
     if(dataSource === "bookmark") saveBookmarkCache();
     renderTeams(); renderSetup(false);
     return teams.length > 0;
-  }).catch(function(){ return false; })
-  .then(function(ok){ teamFetching = false; renderSyncText(); return ok; });
+  }).catch(function(){
+    if(seq === teamFetchSeq) showTeamFallback();
+    return false;
+  }).then(function(ok){
+    if(seq === teamFetchSeq){ teamFetching = false; renderSyncText(); }
+    return ok;
+  });
 }
 /* 連結陣容表：只驗「陣容」分頁，圖鑑維持書籤傳入／空狀態不動 */
 function linkTeamSheet(id){
   var loadBtn = document.getElementById("sheetLoadBtn");
   loadBtn.disabled = true;
+  teamFetchSeq++; /* 連結新表後，開頁那次舊抓取回來不覆蓋 */
   teamFetching = true; renderSyncText();
   setSetupError("");
   fetchTeamSheet(id).then(function(rows){
@@ -5401,6 +5456,11 @@ function linkTeamSheet(id){
     state.teams = teams;
     state.teamSheetStatus = teamSheetStatusOf(rows, teams);
     lastTeamRows = rows;
+    pendingTeamCache = null;
+    teamInitialLoading = false;
+    teamDataStale = false;
+    teamFallbackSavedAt = 0;
+    teamFetchedAt = Date.now();
     saveTeamCache();
     if(dataSource === "bookmark") saveBookmarkCache();
     else setEmptySync();
@@ -5418,6 +5478,8 @@ function linkTeamSheet(id){
         "已連結陣容表，但「陣容」分頁還是空白的。按隊伍頁「複製預設陣容模板」貼到 A1，再按「重新抓取」。",
         "Team sheet linked, but the 陣容 tab is still blank. Copy the preset team template on the Teams page, paste it at A1, then tap Refresh.");
   }).catch(function(){
+    /* 開頁載入中就改連結又失敗：上次陣容改當備援顯示，不卡在載入中 */
+    if(teamInitialLoading) showTeamFallback();
     setSetupError(
       "抓不到這張表的「陣容」分頁。請確認連結正確、分享權限是「知道連結的任何人可檢視」，而且有名稱正好是「陣容」的分頁（A 分類、B 名稱、C 角色）。還沒有這個分頁的話，先到隊伍頁按「複製預設陣容模板」，新增「陣容」分頁貼到 A1，再回來連結。",
       "Could not load the \u201C陣容\u201D tab of that sheet. Check the link, set sharing to \u201Canyone with the link can view\u201D, and make sure a tab named exactly 陣容 exists (A category / B name / C characters). If you do not have that tab yet, copy the preset team template on the Teams page, paste it at A1 of a new 陣容 tab, then link again.");
@@ -5444,33 +5506,48 @@ function clearBookmarkData(){
   showCopyToast("已清除圖鑑資料，陣容保留。",
     "Catalog data cleared; teams kept.");
 }
-/* 開啟先套本地快取：圖鑑認書籤快取，陣容認快照；之後背景抓陣容更新 */
+/* 開啟套本地快取：圖鑑認書籤快取（使用者主動傳入，照常顯示）；
+   陣容快照先扣住不顯示——有連結的表就先載入中、抓到新陣容才顯示，
+   抓取失敗才當備援；沒連結的表可抓時，快照直接當備援顯示並標示 */
 function applyCachedOrEmpty(){
   var bm = readBookmarkCache();
   var tc = readTeamCache();
   var tcMatches = tc && (!SHEET_ID || !tc.sheetId || tc.sheetId === SHEET_ID);
   if(tcMatches && tc.sheetId && !bookmarkSheetId)
     bookmarkSheetId = tc.sheetId;
+  var cachedRows = null, cachedSavedAt = 0;
   if(bm){
     var bmTeams = bm.teams;
     if(SHEET_ID && bm.sheetId && bm.sheetId !== SHEET_ID) bmTeams = null;
-    applyBookmarkData(bm.data, bm.savedAt,
-      bmTeams || (tcMatches ? tc.teams : null),
+    if(bmTeams){ cachedRows = bmTeams; cachedSavedAt = bm.savedAt || 0; }
+    else if(tcMatches && tc.teams){
+      cachedRows = tc.teams; cachedSavedAt = tc.savedAt || 0;
+    }
+    if(cachedRows && parseTeams(cachedRows) != null)
+      pendingTeamCache = {rows: cachedRows, savedAt: cachedSavedAt};
+    if(SHEET_ID || bm.sheetId || bookmarkSheetId)
+      teamInitialLoading = true;
+    applyBookmarkData(bm.data, bm.savedAt, null,
       SHEET_ID || bm.sheetId || bookmarkSheetId, bm.via);
+    if(!teamInitialLoading && pendingTeamCache) showTeamFallback();
     return;
   }
-  if(tcMatches && tc.teams){
-    lastTeamRows = tc.teams;
-    state.teams = parseTeams(tc.teams);
-    state.teamSheetStatus = teamSheetStatusOf(tc.teams, state.teams);
-  }
+  if(tcMatches && tc.teams && parseTeams(tc.teams) != null)
+    pendingTeamCache = {rows: tc.teams, savedAt: tc.savedAt || 0};
+  if(teamSheetId()) teamInitialLoading = true;
   applyData(FALLBACK);
   setEmptySync();
+  if(!teamInitialLoading && pendingTeamCache) showTeamFallback();
 }
 /* 清除陣容連結：只清陣容與連結，圖鑑（書籤傳入）不動 */
 function clearTeamSheet(){
   SHEET_ID = ""; bookmarkSheetId = "";
   try{ localStorage.removeItem(SHEET_CACHE_KEY); }catch(e){}
+  teamFetchSeq++; /* 進行中的抓取回來不把已清除的陣容帶回來 */
+  pendingTeamCache = null;
+  teamInitialLoading = false;
+  teamDataStale = false;
+  teamFallbackSavedAt = 0;
   lastTeamRows = null;
   state.teams = null; state.teamSheetStatus = "unknown";
   state.teamEdit = null; state.teamMsg = {};
@@ -6377,9 +6454,18 @@ function teamEmptyHint(cat){
   }
   return L(cat.hintZh, cat.hintEn);
 }
+function teamStaleBannerHtml(){
+  if(!teamDataStale) return "";
+  var t = teamFallbackSavedAt ? fmtSyncTime(teamFallbackSavedAt) : "";
+  return '<p class="team-notice" aria-live="polite">'+esc(L(
+    "陣容抓取失敗，以下是上次的陣容（備援"+(t ? "，"+t : "")+"），可能不是試算表最新內容。按上方「重新抓取」再試一次。",
+    "Could not fetch teams — showing your last-known teams as a backup"+(t ? " ("+t+")" : "")+"; they may not match the sheet. Tap Refresh above to retry."))+'</p>';
+}
 function renderTeams(){
   var body = document.getElementById("teamsBody");
   if(!body) return;
+  var copyAllBtn = document.getElementById("tsCopyAll");
+  if(copyAllBtn) copyAllBtn.disabled = teamInitialLoading;
   var sel = document.getElementById("teamCatSelect");
   if(sel){
     document.getElementById("teamCatLabel").textContent =
@@ -6393,6 +6479,14 @@ function renderTeams(){
     sel.value = state.teamCat;
   }
   var cat = TEAM_CATS.filter(function(c){ return c.key===state.teamCat; })[0] || TEAM_CATS[0];
+  if(teamInitialLoading && state.teams == null){
+    /* 開頁陣容載入中：先空著不秀上次快照，抓到新資料才顯示 */
+    body.innerHTML = '<h2 class="team-cat">'+esc(L(cat.zh,cat.en))+'</h2>' +
+      '<p class="team-empty" aria-live="polite">'+L(
+        "陣容載入中…正在從試算表「陣容」分頁抓最新隊伍，抓到才顯示。",
+        "Loading teams… fetching the latest teams from the 陣容 tab; they will appear once loaded.")+'</p>';
+    return;
+  }
   if(state.teams == null){
     /* 還沒抓到「陣容」分頁也能先新增組別，儲存後複製文字貼到新分頁 A1 */
     body.innerHTML = '<h2 class="team-cat">'+esc(L(cat.zh,cat.en))+'</h2>' +
@@ -6410,6 +6504,7 @@ function renderTeams(){
   var groups = state.teams.filter(function(t){ return teamCatKey(t)===cat.key; });
   body.innerHTML = '<h2 class="team-cat">'+esc(L(cat.zh,cat.en))+
     '<span class="n">'+groups.length+'</span></h2>' +
+    teamStaleBannerHtml() +
     (state.teamNotice
       ? '<p class="team-notice" aria-live="polite">'+
         esc(L(state.teamNotice.zh, state.teamNotice.en))+'</p>' : "") +
@@ -6818,7 +6913,8 @@ function openTeamCopy(mode){
 function closeTeamCopy(){
   document.getElementById("tsModal").hidden = true;
 }
-/* 把目前陣容（新格式三欄）存進本地快取，下次開啟先顯示這份 */
+/* 把目前陣容（新格式三欄）存進本地快取；下次開啟先抓新陣容，
+   這份只在抓取失敗時當備援顯示 */
 function persistTeamCache(){
   lastTeamRows = [["分類","名稱","角色"]].concat(teamsTsv().split("\n").slice(1)
     .map(function(l){ return l.split("\t"); }));
